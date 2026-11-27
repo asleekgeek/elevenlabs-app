@@ -12,5 +12,8 @@
   "type": "module",
   "dependencies": {
     "@elevenlabs/elevenlabs-js": "^2.80.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1"
   }
 }
