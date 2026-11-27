@@ -1,6 +1,6 @@
 # AI Control Plane Study Guide
 
-Nov 25, 2026 · @Bojan Skrchevski
+Nov 25, 2026 (fact-checked Nov 27, 2026) · @Bojan Skrchevski
 
 ## How to use this guide
 
@@ -29,7 +29,7 @@ It is written for architects, platform engineers and consultants who will sit in
 | 4. Making it real | 10 | Mapping to platforms; Adoption roadmap |
 | 5. Practice | 20 | Worked scenarios; Review questions; Design-review question bank |
 
-Keep the interactive [AI Control Plane Reference](REFERENCE_URL) open while you read. Its policy simulator and lifecycle walkthrough let you try each idea in this guide. Look up unfamiliar terms in the Glossary at the end.
+Keep the interactive [AI Control Plane Reference](https://claude.ai/artifact/7ypfCYC1JgWXMTYivoXkq6) open while you read. It has a 22-minute narrated guided tour, and its policy simulator and lifecycle walkthrough let you try each idea in this guide. Look up unfamiliar terms in the Glossary at the end.
 
 ## The big idea
 
@@ -215,14 +215,14 @@ Example rules:
 
 Separate reading from acting: every capability sits on one of six tiers, and each step up needs more evidence, approval and rollback.
 
-| Tier | Capability | Default posture | Example |
-| --- | --- | --- | --- |
-| 0 | Public or static information | Automatic | Published product documentation |
-| 1 | Internal read-only | Automatic, user-authorized | Active contracts for a customer the user may see |
-| 2 | Sensitive read-only | Automatic with stronger policy and logging | Invoice totals, employee records |
-| 3 | Drafting or simulation | Automatic, clearly marked as draft | Draft a contract amendment |
-| 4 | Reversible low-impact action | Confirmation or tightly scoped automation | Create a support case |
-| 5 | Irreversible or high-impact action | Human approval, dual control, or prohibited | Change contracts, delete records, initiate payments, change access rights, share confidential files externally, send external commitments, modify production infrastructure, change employee or customer status |
+| Tier | Capability | Default posture | Example | Guardrails |
+| --- | --- | --- | --- | --- |
+| 0 | Public or static information | Automatic | Published product documentation | Rate limits and basic audit |
+| 1 | Internal read-only | Automatic, user-authorized | Active contracts for a customer the user may see | Delegated identity, row-level security at the source |
+| 2 | Sensitive read-only | Automatic with stronger policy and logging | Invoice totals, employee records | Classification ceiling per channel, DLP on output, extra audit |
+| 3 | Drafting or simulation | Automatic, clearly marked as draft | Draft a contract amendment | Output clearly labeled; nothing executes |
+| 4 | Reversible low-impact action | Confirmation or tightly scoped automation | Create a support case | User confirmation, or a pre-approved scope and time window; an undo path exists |
+| 5 | Irreversible or high-impact action | Human approval, dual control, or prohibited | Change contracts, delete records, initiate payments, change access rights, share confidential files externally, send external commitments, modify production infrastructure, change employee or customer status | Approval bound to exact parameters, dual control, kill switch, full replay |
 
 ### Design tools as business operations
 
@@ -537,10 +537,10 @@ Bring these questions to any design review or vendor pitch. If the other side ca
 | Context envelope | The controlled set of identity, purpose, scope and source facts a request is allowed to use |
 | Correlation ID | An identifier stamped on a request at admission that ties every later trace span together |
 | Delegated identity | Calling a system on behalf of the user, for example with OAuth on-behalf-of or token exchange |
+| Direct prompt injection | Instructions in the user's own input that try to override the system's rules |
 | DLP | Data loss prevention: inspecting and blocking sensitive data as it moves |
 | Dual control | An action that needs two separate people to approve it |
 | Federated | Governance is central while domain teams own and operate their own capabilities |
-| Direct prompt injection | Instructions in the user's own input that try to override the system's rules |
 | Indirect prompt injection | Instructions embedded, visibly or not, in content the agent processes (retrieved documents, web pages, emails, tool output or tool descriptions) that try to steer it |
 | Kill switch | A way to disable an agent, tool or MCP server immediately during an incident |
 | Landing zone | The pre-configured cloud foundation (accounts, network, identity, policy) that workloads are deployed into |
