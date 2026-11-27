@@ -295,9 +295,9 @@ A good answer reads like this:
 
 > Active services for Customer A as of 2026-11-25: Managed Kubernetes (contract ends 2027-02-28), Cloud migration advisory (monthly retainer), Premium support (renews 2026-12-31). Contracted, not yet active: Observability add-on (starts next quarter). Source: CRM account record and active contract registry. Excluded: one historical proposal, one expired support agreement and one discussed AI pilot. One inferred mention (GPU hosting) is flagged, not stated as fact.
 
-### Enforce permissions before retrieval
+### Enforce permissions at retrieval time
 
-Retrieve only what the user may see. Never retrieve broadly and rely on the model to hide unauthorized passages. Treat retrieved content and tool output as untrusted: injection detection is probabilistic, so the primary control is that injected text cannot widen the envelope or bypass the policy decision. A broad "search everything" connector is an anti-pattern unless security trimming and classification are robust.
+Retrieve only what the user may see: apply the user's permissions as a query-time filter on every search, so only authorized content is retrieved and reaches the model. Keep indexed permissions in sync with the source system, because a stale permission is a leak path. Never retrieve broadly and rely on the model to hide unauthorized passages. Treat retrieved content and tool output as untrusted: injection detection is probabilistic, so the primary control is that injected text cannot widen the envelope or bypass the policy decision. A broad "search everything" connector is an anti-pattern unless security trimming and classification are robust.
 
 Keep this metadata for every document:
 
@@ -338,7 +338,7 @@ The design is the same everywhere; only the products change. Most capabilities h
 | AI gateway | AI Gateway (dedicated), or AI gateway capabilities in API Management | Apigee, Agent Gateway | API Gateway, AgentCore Gateway | Agent Router (formerly Envoy AI Gateway), agentgateway, Kong AI Gateway, LiteLLM, Portkey, Apache APISIX |
 | Tool, MCP and agent registry | Azure API Center (MCP and agent registry), Foundry tool catalog, Microsoft Agent 365 (Agent and Tools Registry) | Agent Registry; Apigee API hub | AWS Agent Registry (AgentCore) | Private, curated registry implementing the official MCP Registry API; Backstage or Port as catalog |
 | Agent runtime | Foundry Agent Service, Microsoft Agent Framework | Agent Runtime (Gemini Enterprise Agent Platform), ADK | Bedrock AgentCore Runtime, Strands Agents | LangGraph, OpenAI Agents SDK, Pydantic AI |
-| Durable workflow and approvals | Logic Apps, Durable Functions | Workflows, Application Integration | Step Functions | Temporal, n8n |
+| Durable workflow and approvals | Logic Apps, Durable Functions | Workflows, Application Integration | Step Functions | Temporal; n8n (fair-code, source-available) for low-code approval flows |
 | Model catalog and hosting | Foundry model catalog | Model Garden (Gemini Enterprise Agent Platform) | Bedrock | vLLM, KServe, Ollama |
 | Human identity | Entra ID | Cloud Identity (or Google Workspace) | IAM Identity Center | Keycloak, Okta, Auth0 |
 | Agent and workload identity | Microsoft Entra Agent ID, managed identities | Agent Identity, service accounts, Workload Identity Federation | IAM roles, AgentCore Identity | SPIFFE / SPIRE, Keycloak service accounts |

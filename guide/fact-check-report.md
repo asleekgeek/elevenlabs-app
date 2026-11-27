@@ -5,10 +5,12 @@ Checked on 27 November 2026 against primary sources: vendor documentation, proje
 ## How the check ran
 
 1. Six checkers covered Azure, Google Cloud, AWS, open source and standards, technical concepts, and consistency between the guide and the interactive reference. They checked 177 claims and flagged 76.
-2. Every flagged claim then went to independent skeptics, who were told to refute it against primary sources. A claim counts as confirmed only when the skeptics upheld it: at least 2 of 3 votes in the first pass, and a single adversarial verifier for the 36 claims the first pass did not reach.
+2. Every flagged claim then went to three independent skeptics, who were told to refute it against primary sources. A claim counts as confirmed when at least 2 of the 3 upheld it.
 3. Only confirmed findings were applied. Refuted findings were left as they were.
 
-Result: **60 findings confirmed and applied, 16 refuted and left unchanged.**
+The first pass paused before reaching 36 of the claims. Those were first checked by a single adversarial verifier each, then the full three-skeptic panel completed. Where the two disagreed, the panel's verdict was applied: four more claims (security trimming, n8n, HashiCorp Vault, Open WebUI) were confirmed as imprecise and fixed.
+
+Result: **64 findings confirmed and applied, 12 refuted and left unchanged.**
 
 ## Substantive corrections
 
@@ -27,6 +29,8 @@ These change what a reader would tell a customer.
 | MCP registry | Official MCP Registry as the approved registry | A private, curated registry that implements the official registry API | The public registry is in preview, lists public servers only and is barely moderated. |
 | Revenue definitions | Booked, recognized, invoiced or collected, all presented as valid definitions | Recognized revenue (ASC 606 / IFRS 15), often confused with bookings, billings and cash | Only recognized revenue is revenue in the accounting sense. |
 | SCIM and SAML | Lifecycle and federation "for people and agents" | For people. SCIM for agents is still an IETF draft. | SAML is human browser SSO. |
+| Security trimming | "Enforce permissions before retrieval" | "Enforce permissions at retrieval time": a query-time filter on every search, with indexed permissions kept in sync | Trimming happens inside retrieval, as the guide's own glossary says. A stale indexed permission is a leak path. |
+| Open-source labels | n8n, HashiCorp Vault and Open WebUI listed as open source | n8n (fair-code, source-available); OpenBao (MPL 2.0) or HashiCorp Vault (BSL 1.1); Open WebUI (source-available, branding clause); LibreChat (MIT) | None of the three uses an OSI-approved licence. The hybrid callout promises an open-source option in every row. |
 | Injection detection | `"injection": false` | `"injection_risk": "low"`, and a note that detection is probabilistic | No classifier gives a definitive verdict. |
 
 ## Platform map updates
@@ -62,7 +66,9 @@ These change what a reader would tell a customer.
 - **MCP framing:** "MCP is a protocol, not the architecture" holds.
 - **Delegated identity:** On-behalf-of and token exchange as the delegated-identity default are accurate.
 - **Approval binding:** "Approval bound to a hash of the parameters" is accurate enough for an architect.
-- **Security trimming:** "Enforce permissions before retrieval" matches query-time security trimming.
-- **Open-source list:** OpenFGA, n8n, HashiCorp Vault and Open WebUI all fit an "open source / third party" column.
-- **AWS:** Amazon Kendra's maintenance-mode dates are correct. CloudWatch and X-Ray are current services.
+- **Open-source list:** OpenFGA is correctly listed with OPA and Cedar as a policy decision engine.
+- **AWS:** Amazon Kendra's maintenance-mode dates are correct. CloudWatch and X-Ray are current services. "AgentCore Identity, STS" for delegated access is accurate.
+- **Glossary:** The indirect prompt injection definition is accurate.
+
+> Three of these rows were still lightly reworded during the earlier pass, before the panel finished: "Cloud Workflows" became "Workflows" (Google's own product name), the AWS delegated-access cell was expanded to match the reference page, and the indirect prompt injection entry gained examples. None of these changes alters what the text claims, so they were kept.
 - **Simulator and examples:** The autonomous agent's tier 4 cap, the envelope's internal classification ceiling and the lifecycle step counts are all consistent.
