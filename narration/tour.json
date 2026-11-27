@@ -1,0 +1,230 @@
+{
+  "voiceId": "bmuQWy5wvQR0l50oOki3",
+  "modelId": "eleven_v4",
+  "voiceSettings": { "stability": 0.6, "similarityBoost": 0.75 },
+  "outputFormat": "mp3_44100_128",
+  "chapters": [
+    {
+      "id": "welcome",
+      "title": "Welcome",
+      "segments": [
+        { "do": { "tab": "overview", "scroll": "top" },
+          "say": "Welcome. This is a guided tour of the AI Control Plane Reference: a vendor-neutral way to design, explain and challenge how an enterprise lets AI agents reach its systems. I'll walk you through it tab by tab, and the page will move along with me. You can pause at any time, jump between chapters, or click around and explore on your own. The tour follows the study guide: first the core ideas, then the gateway, then how agents act safely, how it maps to real platforms, and finally how you adopt it." },
+        { "do": { "spot": ".hero h1", "block": "start" },
+          "say": "Let's start with the headline, because it's the whole argument in one sentence. Do not expose APIs directly to models and call that an AI platform. Build a governed capability layer between users, agents and enterprise systems." }
+      ]
+    },
+    {
+      "id": "big-idea",
+      "title": "The big idea",
+      "segments": [
+        { "do": { "tab": "overview", "spot": ".hero .card" },
+          "say": "On the right is the one rule to remember. The model proposes a tool call. A deterministic policy layer decides: allow, pause for approval, or deny. Only then does a typed, scoped capability run against the system of record. The model never gets to decide whether its own call is allowed." },
+        { "do": { "spot": ".hero .lede" },
+          "say": "Two more principles come with that rule. First, MCP is a protocol, not the architecture. It's the standard interface between agents and tools. It is not the source of truth, the identity system, the semantic layer, the policy engine or the transaction manager. Second, the gateway governs access, while the domains own the truth. Your CRM, ERP and contract systems stay authoritative. The AI platform must never quietly become a second, unofficial system of record." },
+        { "do": { "spot": ".nomcp" },
+          "say": "This strip lists what an MCP wrapper does not solve. Wrapping an API tells you nothing about whether the answer is semantically correct, whether the data is current, whether this user may see each record, whether the agent should perform the action, whether a retrieved document hides a prompt injection, whether you can prove why an answer was produced, whether an action is reversible, or whether two systems agree on what their data means. Leave those questions to the model, and the model becomes an accidental policy engine and transaction coordinator." },
+        { "do": { "spot": ".grid.g2 .card" },
+          "say": "There are two anti-patterns to avoid, at opposite ends. One is a single god gateway that owns every business rule. The other is every team building its own chatbot, with direct access to its own APIs. The target in between is a federated AI control plane: governance is central, and capabilities are owned by the domain teams." },
+        { "do": { "spot": ".grid.g2 .card:nth-child(2)" },
+          "say": "Next to it are lines you can use in a workshop. The closing one is worth memorising. The goal is not to make every enterprise system available to AI. It is to make the right capabilities available to the right identity, for the right purpose, with the right context, under policies that can be audited and enforced." }
+      ]
+    },
+    {
+      "id": "architecture",
+      "title": "Reference architecture",
+      "segments": [
+        { "do": { "tab": "architecture", "layer": "client", "prov": "neutral", "scroll": "top" },
+          "say": "Now the reference architecture. There are nine vendor-neutral layers above your systems of record. Six of them sit in the request path, from top to bottom. Three are cross-cutting, on the right, and apply to every other layer." },
+        { "do": { "layer": "client", "spot": "[data-layer=\"client\"]" },
+          "say": "At the top is the experience layer: chat, IDEs, collaboration tools and business apps. Every client is untrusted until the gateway has authenticated it. Without that discipline, shadow clients talk straight to models and tools and bypass every control below." },
+        { "do": { "layer": "gateway", "spot": "[data-layer=\"gateway\"]" },
+          "say": "Next is the AI access gateway: the single front door for model traffic and tool traffic. It handles admission, policy, routing, quotas, inspection and audit, and stamps every request with a correlation ID. Skip it, and every team runs its own bot with its own keys, with no shared policy and no spend control." },
+        { "do": { "layer": "runtime", "spot": "[data-layer=\"runtime\"]" },
+          "say": "Below it is the agent runtime. It plans, interprets the question, proposes tool calls, delegates to subagents and holds state. Notice the wording. It proposes. It never decides authorization." },
+        { "do": { "layer": "context", "spot": "[data-layer=\"context\"]" },
+          "say": "Then come three layers side by side. Context and retrieval finds evidence with permissions enforced before content reaches the model, and returns it with provenance and freshness." },
+        { "do": { "layer": "capability", "spot": "[data-layer=\"capability\"]" },
+          "say": "The capability plane exposes typed, owned business operations through MCP or OpenAPI. Domain teams own these tools, and a governed catalog curates each one once, so that many agents can reuse it." },
+        { "do": { "layer": "semantic", "spot": "[data-layer=\"semantic\"]" },
+          "say": "And the semantic layer holds governed definitions: what active customer, revenue or churn actually mean, which source wins when systems disagree, and which calculation is approved." },
+        { "do": { "layer": "systems", "spot": "[data-layer=\"systems\"]" },
+          "say": "At the bottom are the systems of record. Strictly speaking, they're the foundation rather than one of the nine layers. They stay authoritative for business data and transactions." },
+        { "do": { "layer": "identity", "spot": ".rail" },
+          "say": "On the right rail are the three cross-cutting planes: identity and authorization, governance and security, and observability and economics. We'll come back to each of them." },
+        { "do": { "layer": "gateway", "prov": "aws", "spot": ".seg" },
+          "say": "One more thing on this tab. The switch at the top shows products for each provider. Pick Azure, Google Cloud, AWS or open source, and every layer shows what implements it. The design stays the same. Only the products change." },
+        { "do": { "spot": ".detail", "block": "start" },
+          "say": "Below the diagram, the detail panel explains the selected layer: its job, the questions it answers, what goes wrong if you skip it, and the implementations on every platform side by side." }
+      ]
+    },
+    {
+      "id": "gateway",
+      "title": "The AI gateway",
+      "segments": [
+        { "do": { "tab": "gateway", "fn": "identity", "cacheOff": [], "scroll": "top" },
+          "say": "The gateway gets its own tab, because calling it an API gateway understates the job. It performs six functions on every request." },
+        { "do": { "fn": "identity", "spot": ".chain" },
+          "say": "Function one is identity-aware admission. It authenticates the user and the client, attaches the agent identity, and mints a correlation ID. Every request then carries this identity chain: human user, client application, gateway, orchestrator, agent identity, tool, and finally the source system. Every hop can be attributed, and every hop can be revoked." },
+        { "do": { "fn": "policy", "spot": ".formula" },
+          "say": "Function two is policy enforcement. Authorization is a conjunction of facts: user, agent, application, capability, data classification, purpose, environment, risk and time. All of them must hold. And it is evaluated by a deterministic policy decision point. You never ask the model whether a call is allowed." },
+        { "do": { "fn": "tools", "spot": ".vs" },
+          "say": "Function three is tool mediation. Expose business capabilities, not technical endpoints. A tool that executes any SQL, or performs any CRM action, hides its intent inside a free-form payload. Typed operations, like listing the active contracts for one customer, make intent explicit, validation possible and audit meaningful. And never hand an agent a whole MCP server indiscriminately." },
+        { "do": { "fn": "context", "spot": "#fnbody pre" },
+          "say": "Function four is context orchestration. Classify the request before any model sees it, then build a context envelope: the controlled set of facts this request may use. Who is asking and for what purpose, which domains are authorized, the classification ceiling, the time scope, the allowed operations, the authoritative sources, and whether provenance or approval is required. It replaces an uncontrolled pile of documents, tool descriptions, memories and history." },
+        { "do": { "fn": "routing", "spot": ".tw" },
+          "say": "Function five is model and cost routing. Send each task to the cheapest safe route: a small model for classification, a cheap one for extraction and summaries, a strong reasoning model only for ambiguous cross-domain questions, deterministic code for calculations, and human approval for high-impact actions. Access-control decisions go to the policy engine. Never to a model." },
+        { "do": { "fn": "routing", "cacheOff": [], "spot": "#cachebox" },
+          "say": "Caching lives here too, and it has one hard rule. A cached answer must never reach someone who could not have produced it. This key builder shows why. With every part of the key ticked, the key is safe." },
+        { "do": { "fn": "routing", "cacheOff": ["ent"], "spot": "#cachebox" },
+          "say": "Now watch what happens when the entitlement set is dropped from the key. Authorization bypass. A user could receive an answer built from permissions they don't have. The same is true for tenant, agent and channel. Drop the source version or the freshness boundary instead, and you get stale answers rather than a breach." },
+        { "do": { "fn": "obs", "cacheOff": [], "spot": ".chain" },
+          "say": "Function six is full observability. One trace links the request, its classification, the retrieved context, the semantic interpretation, the model calls, tool selection, authorization decisions, tool inputs and outputs, the final answer, and any approval or action. Measure quality, safety, operations and cost, so you can replay any answer months later, and know what a successful task really costs." }
+      ]
+    },
+    {
+      "id": "lifecycle",
+      "title": "One request, end to end",
+      "segments": [
+        { "do": { "tab": "lifecycle", "stage": 0, "scroll": "top" },
+          "say": "The lifecycle tab follows one request from start to finish. The question is: which services is customer X buying from us today?" },
+        { "do": { "stage": 0, "spot": ".bar" },
+          "say": "The bar at the top makes the key point visible. Of the eleven steps, six are deterministic code, four involve a model, and one is a human. Every step that enforces something is code." },
+        { "do": { "stage": 0, "spot": "[data-st=\"0\"]" },
+          "say": "Step one: admit. The gateway authenticates the user and the client app, attaches the agent identity and mints the correlation ID. Unknown clients are rejected right here." },
+        { "do": { "stage": 1, "spot": "[data-st=\"1\"]" },
+          "say": "Step two: classify. A small model or a set of rules labels the question type and the domain, but it can only choose from a fixed taxonomy. Here, it's an operational lookup in CRM and contracts." },
+        { "do": { "stage": 2, "spot": "[data-st=\"2\"]" },
+          "say": "Step three: build the envelope. The gateway computes it from identity, purpose and classification. The model never widens it." },
+        { "do": { "stage": 3, "spot": "[data-st=\"3\"]" },
+          "say": "Steps four and five belong to the agent runtime. It plans retrieval, with authoritative sources first and documents last," },
+        { "do": { "stage": 4, "spot": "[data-st=\"4\"]" },
+          "say": "and then proposes a typed call from its allowlist: list the active contracts for customer C, forty-four seventy-one." },
+        { "do": { "stage": 5, "spot": "[data-st=\"5\"]" },
+          "say": "Step six is the heart of it: authorize. The policy decision point intersects user, agent, application and tool authority with the classification, the purpose and the risk tier. Here the outcome is allow, at tier one." },
+        { "do": { "stage": 6, "spot": "[data-st=\"6\"]" },
+          "say": "Step seven, approve, applies only to actions. This request is a read, so it's skipped. For tier four and tier five actions, authorize returns pause, and a person confirms or approves. That approval binds to the exact parameters." },
+        { "do": { "stage": 7, "spot": "[data-st=\"7\"]" },
+          "say": "Step eight: execute. The typed tool runs with delegated identity, so the source system applies its own row-level security." },
+        { "do": { "stage": 8, "spot": "[data-st=\"8\"]" },
+          "say": "Step nine: validate the output. Check the schema, scan for injected instructions, apply data loss prevention on the way out, and attach provenance and freshness." },
+        { "do": { "stage": 9, "spot": "[data-st=\"9\"]" },
+          "say": "Step ten: compose. Only now does the model write the answer: grounded, with citations, and with confirmed services kept apart from contracted, historical and proposed ones." },
+        { "do": { "stage": 10, "spot": "[data-st=\"10\"]" },
+          "say": "And step eleven: record. The trace is sealed with tokens, cost and latency, so the whole chain can be replayed later." }
+      ]
+    },
+    {
+      "id": "policy",
+      "title": "Policy simulator",
+      "segments": [
+        { "do": { "tab": "policy", "preset": "Rep reads contracts", "scroll": "top" },
+          "say": "This is the policy simulator, where the core rule becomes tangible. Effective permission is the intersection of four authorities, never their union. If any one of them says no, the call does not happen." },
+        { "do": { "preset": "Rep reads contracts", "spot": ".inter" },
+          "say": "The four lenses are these. User authority: what may this human access? Agent authority: what is this agent technically allowed to do? Channel, or application, authority: what may this client request and display? And tool authority: what does this capability permit, for which purpose, with which approval?" },
+        { "do": { "preset": "Rep reads contracts", "spot": ".verdict" },
+          "say": "Start simple. A sales rep, using a read-only assistant in a managed app, lists active contracts. Every lens is green, so the call is allowed. Row-level security at the source still limits the rep to their own territory." },
+        { "do": { "preset": "Finance on personal laptop", "spot": ".inter" },
+          "say": "Now the first worked scenario from the study guide. A finance analyst opens an unmanaged, personal client and asks the read-only assistant for invoice totals. Decide for yourself before I tell you. The analyst is entitled to finance data, and the assistant may use tier two read tools. But the channel lens fails. An unmanaged client has an internal-data ceiling, and invoice totals are confidential. So the answer is deny. And the fix is a managed, compliant device, not a broader agent permission." },
+        { "do": { "preset": "Approval then params changed", "spot": ".verdict" },
+          "say": "Scenario two. A sales manager asks an action agent to amend a contract, and the amendment for twelve thousand euros is approved. Then, before applying it, the agent recalculates and changes the amount to forty-eight thousand. The result is pause. Tier five approval is bound to the exact parameters. The hash at apply time no longer matches the approved hash, so the system must ask again." },
+        { "do": { "preset": "Model asks for raw SQL", "spot": ".trace" },
+          "say": "One more preset is worth trying. When the model asks for raw SQL, the call is denied before any other lens is even evaluated. A generic pass-through tool is not a curated business capability, so it's in no agent's allowlist. Play with the drop-downs yourself. The model proposes. This deterministic check decides." }
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Capabilities and action tiers",
+      "segments": [
+        { "do": { "tab": "capabilities", "tier": 0, "tamper": false, "scroll": "top" },
+          "say": "The capabilities tab separates reading from acting. Every capability sits on one of six tiers, and each step up needs more evidence, more approval and a rollback path." },
+        { "do": { "tier": 1, "spot": "[data-tier=\"1\"]" },
+          "say": "Tier zero is public or static information, and it's automatic. Tier one is internal read-only: automatic, but user-authorized, like the active contracts of a customer you're allowed to see." },
+        { "do": { "tier": 2, "spot": "[data-tier=\"2\"]" },
+          "say": "Tier two is sensitive read-only, such as invoice totals or employee records. Still automatic, but with stronger policy and logging." },
+        { "do": { "tier": 3, "spot": "[data-tier=\"3\"]" },
+          "say": "Tier three is drafting or simulation. It's automatic and clearly marked as a draft, because nothing executes." },
+        { "do": { "tier": 4, "spot": "[data-tier=\"4\"]" },
+          "say": "Tier four is a reversible, low-impact action, like creating a support case. It needs user confirmation or a tightly scoped automation, and an undo path." },
+        { "do": { "tier": 5, "spot": "[data-tier=\"5\"]" },
+          "say": "And tier five is irreversible or high-impact: changing contracts, deleting records, initiating payments, changing access rights, sharing confidential files externally, or modifying production infrastructure. It needs human approval or dual control, or it's simply prohibited." },
+        { "do": { "tier": 5, "spot": ".vs" },
+          "say": "That's why a high-impact action is split into explicit steps: draft the contract amendment, submit it for approval, then apply the approved amendment. Each step has its own tier and its own approver." },
+        { "do": { "tamper": false, "spot": ".life2" },
+          "say": "This strip shows the binding. The parameters are hashed when they're submitted, the human approves that hash, and the apply step checks it. Same parameters, same hash: it executes." },
+        { "do": { "tamper": true, "spot": ".life2" },
+          "say": "Switch to the agent editing the amount after approval, and the hashes no longer match. Blocked. Ask again." },
+        { "do": { "tamper": false, "spot": ".prog" },
+          "say": "Below it is the MCP operating model checklist: fourteen things to confirm before you onboard any MCP server. They range from a registry entry and a named owner, to versioned tool schemas, per-agent allowlists, scopes, data classification, rate limits, a security review and a kill switch." },
+        { "do": { "spot": ".callout" },
+          "say": "And note the callout at the bottom. Tool metadata is a security input. Models read tool descriptions, and descriptions can steer behaviour. Review a change to a tool description the way you'd review a change to a prompt, or to application code." }
+      ]
+    },
+    {
+      "id": "data",
+      "title": "Data, provenance and semantics",
+      "segments": [
+        { "do": { "tab": "data", "dmode": "naive", "term": "Churn", "scroll": "top" },
+          "say": "The data tab is about evidence. An indexed document is not automatically evidence. The question, once more: which services is customer X currently buying from us?" },
+        { "do": { "dmode": "naive", "spot": ".ans" },
+          "say": "Here's what happens when you search everything. Mentions get mixed with facts. A proposal reads like a purchase, an expired agreement looks current, and a meeting note about maybe GPU hosting sits right next to real contracts. There's no source authority, and no way to challenge the answer. That's a semantic and data-governance problem, not an MCP problem." },
+        { "do": { "dmode": "governed", "spot": ".ladder" },
+          "say": "Now switch to authoritative sources first. You go down a fixed order: the CRM customer record, then the active subscription or contract system, then the billing or entitlement system, and only then the approved account documents, for explanatory context." },
+        { "do": { "dmode": "governed", "spot": ".ans .card" },
+          "say": "The answer now separates five kinds of item. Confirmed active services are the answer. Services that are contracted but not yet active are listed separately. Historical and proposed services are shown as excluded. And anything inferred from unstructured material is flagged, never stated as fact." },
+        { "do": { "spot": ".grid.g2 .card" },
+          "say": "Retrieval also enforces permissions before content ever reaches the model. Never retrieve broadly and trust the model to hide what the user can't see. That only works if you keep this metadata for every document: source, owner, dates, sensitivity label, access lists, version, effective date, approval status, and whether it's current or superseded." },
+        { "do": { "term": "Churn", "spot": ".grid.g2 .card:nth-child(2)" },
+          "say": "Finally, the semantic layer, and it is not optional. Pick a term. Churn can mean a contract that isn't renewed, usage dropping to zero, or a seat reduction. All valid, and all different. A governed definition fixes the event that counts, the grace period, and whether you mean customer churn or revenue churn." },
+        { "do": { "term": "Active customer", "spot": ".grid.g2 .card:nth-child(2)" },
+          "say": "Active customer is the same story: an invoice in the last twelve months, an active contract today, or usage in the last thirty days. Agents should query governed semantic models, not improvise from raw tables. The agent formulates the question. The semantic model constrains what it means." }
+      ]
+    },
+    {
+      "id": "platforms",
+      "title": "Mapping to platforms",
+      "segments": [
+        { "do": { "tab": "map", "mprov": "all", "mapq": "", "scroll": "top" },
+          "say": "The platform map makes one point: the design is the same everywhere, and only the products change. Each row is a capability. Each column is a provider: Azure, Google Cloud, AWS, and open source or third party." },
+        { "do": { "mprov": "azure", "spot": "table", "block": "start" },
+          "say": "Highlight one provider to see its whole stack. On Azure, the AI gateway is the AI gateway in API Management, agents run on Foundry Agent Service, and agents get their own identities from Microsoft Entra Agent ID." },
+        { "do": { "mprov": "gcp", "spot": "table", "block": "start" },
+          "say": "On Google Cloud, it's Apigee and Agent Gateway in front, the agent runtime of the Gemini Enterprise Agent Platform, and Agent Identity for each agent." },
+        { "do": { "mprov": "aws", "spot": "table", "block": "start" },
+          "say": "On AWS, the centre of gravity is Bedrock AgentCore: AgentCore Gateway, Runtime, Identity and Policy, with Verified Permissions for Cedar policies. Notice one honest gap. AWS has no first-party semantic layer in this mapping, so you put Cube, or the dbt Semantic Layer, over Athena or Redshift." },
+        { "do": { "mprov": "oss", "spot": "table", "block": "start" },
+          "say": "And every row has an open-source column. The same design runs on Kubernetes with Keycloak, OPA, Envoy, vLLM, OpenTelemetry and a self-hosted MCP registry." },
+        { "do": { "mprov": "all", "spot": ".grid.g4" },
+          "say": "Below the table are the portable seams. Build on open standards, and the proprietary parts stay replaceable: MCP between agents and tools, OpenAPI for the business APIs, OAuth and OpenID Connect with token exchange for delegated identity, OpenTelemetry for traces, OPA or Cedar for policy as code, SCIM and SAML for lifecycle, SPIFFE for workload identity, and A2A for agent-to-agent delegation. One caution: product names in this space change almost monthly. They were checked in late November 2026, so confirm them before you quote them to a customer." }
+      ]
+    },
+    {
+      "id": "adoption",
+      "title": "Adoption roadmap",
+      "segments": [
+        { "do": { "tab": "adoption", "phase": 0, "qa": "Identity and authorization", "scroll": "top" },
+          "say": "Adoption runs in five phases. It starts with read-only use cases, where the value is clear and the blast radius is small." },
+        { "do": { "phase": 0, "spot": ".phases" },
+          "say": "Phase one is discover and govern. Inventory your AI workloads, agents and data sources, build the capability catalog, define the identity and access model, classify the risks, and shortlist the use cases." },
+        { "do": { "phase": 1, "spot": ".phases" },
+          "say": "Phase two is the platform foundation: identities for people and agents, the gateway in front of model and tool traffic, the tool and MCP registry, permission-trimmed retrieval, classification and data loss prevention, tracing, cost allocation, and CI/CD with evaluation gates. Make the controls real before the use cases multiply." },
+        { "do": { "phase": 2, "spot": ".phases" },
+          "say": "Phase three is domain capabilities. For each domain, such as CRM, support, finance or HR, identify the authoritative systems, and define canonical entities, typed read tools, semantic models, action tiers and a named domain owner." },
+        { "do": { "phase": 3, "spot": ".phases" },
+          "say": "Phase four is agents and orchestration: query classification, retrieval planning, model routing, approval workflows, and durable execution with compensation. Add subagents only when domain boundaries, isolation or specialist evaluation justify them, not because multi-agent systems are fashionable." },
+        { "do": { "phase": 4, "spot": ".life2" },
+          "say": "And phase five is controlled automation. It never jumps straight to autonomy. You climb a ladder: answer, recommendation, draft, user-approved action, and finally policy-approved autonomous action. Each step up needs its own evidence, approval and rollback." },
+        { "do": { "phase": 4, "qa": "Accountability", "spot": ".qa" },
+          "say": "Below the roadmap is the question bank for design reviews. Bring it to any vendor pitch. Who owns an answer that causes a business decision? Who approves an agent that can change production data? Can we reconstruct the complete chain of events six months later? If the other side can't answer questions like these, they're discussing integration, not enterprise architecture." }
+      ]
+    },
+    {
+      "id": "wrap-up",
+      "title": "Wrap-up",
+      "segments": [
+        { "do": { "tab": "overview", "scroll": "top" },
+          "say": "That's the tour. If you remember only three things, make them these. MCP is a protocol, not the architecture. The model proposes, and policy decides. And the gateway governs access, while the domains own the truth. To test yourself, work through the worked scenarios and the twelve review questions in the study guide. Ten or more correct, and you're ready for a design review. Thanks for listening." }
+      ]
+    }
+  ]
+}

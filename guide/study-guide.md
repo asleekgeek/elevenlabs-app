@@ -29,13 +29,13 @@ It is written for architects, platform engineers and consultants who will sit in
 | 4. Making it real | 10 | Mapping to platforms; Adoption roadmap |
 | 5. Practice | 20 | Worked scenarios; Review questions; Design-review question bank |
 
-Keep the interactive [AI Control Plane Reference](https://claude.ai/artifact/FkLieRjQYaYX95WkDiWStv) open while you read. Its policy simulator and lifecycle walkthrough let you try each idea in this guide. Look up unfamiliar terms in the Glossary at the end.
+Keep the interactive [AI Control Plane Reference](REFERENCE_URL) open while you read. Its policy simulator and lifecycle walkthrough let you try each idea in this guide. Look up unfamiliar terms in the Glossary at the end.
 
 ## The big idea
 
 Do not expose APIs directly to models and call that an AI platform. Build a governed capability layer between users, agents and enterprise systems.
 
-The target state is a **federated AI control plane**: governance is central, capabilities are owned by domain teams. It combines an AI gateway, an agent runtime, a governed context layer, a semantic layer, an identity plane and an observability system.
+The target state is a **federated AI control plane**: governance is central, capabilities are owned by domain teams. It combines an AI gateway, an agent runtime, a governed context layer, a capability layer, a semantic layer, an identity plane, governance and security controls, and an observability system.
 
 **Three principles to remember**
 
@@ -67,13 +67,14 @@ If those concerns are left to the model, the model becomes an accidental policy 
 
 - On "just wrap the REST API": "Wrapping an API in MCP solves protocol interoperability. It does not solve authorization semantics, data quality, business meaning, prompt injection, source authority, action safety, observability or accountability."
 - On gateway versus API: "The API tells us how to call the system. The AI gateway must decide whether the call is allowed, whether it fits the user's purpose, whether the result is authoritative, how to interpret it and whether the action needs approval."
+- Central message: "We agree MCP is an important part of the target architecture, but as the standard capability protocol, not the governance model. The enterprise needs an AI control plane that combines identity, policy, semantic grounding, context management, tool mediation, model routing, approvals, observability and cost controls."
 - Closing line: "The goal is not to make every enterprise system available to AI. It is to make the right capabilities available to the right identity, for the right purpose, with the right context, under policies that can be audited and enforced."
 
 ## Reference architecture
 
 The architecture has nine vendor-neutral layers sitting above the systems of record. Requests flow down through the gateway; identity, governance and observability apply to every layer.
 
-&#91;embedded content: reference architecture · 6 layers in the request path above the systems of record, 3 cross-cutting planes\]
+_Diagram: six layers in the request path above the systems of record, and three cross-cutting layers. See the Architecture tab of the AI Control Plane Reference._
 
 The accented gateway is the single point where every request is admitted and every tool call is authorized.
 
@@ -82,8 +83,8 @@ The accented gateway is the single point where every request is admitted and eve
 | Experience | Where people and apps ask for things | Shadow clients bypass every control below |
 | AI access gateway | Admission, policy, routing, quotas, inspection, audit | Every team runs its own bot with its own keys; no shared policy or spend control |
 | Agent runtime | Plans, proposes tool calls, delegates, holds state | Orchestration leaks into prompts and the model becomes an accidental policy engine |
-| Context | Permission-trimmed retrieval with provenance and freshness | Superseded or unauthorized content reaches the model |
-| Capabilities | Typed, owned business operations exposed through MCP or OpenAPI | Raw APIs are exposed and the model can misuse anything they allow |
+| Context and retrieval | Permission-trimmed retrieval with provenance and freshness | Superseded or unauthorized content reaches the model |
+| Capability plane | Typed, owned business operations exposed through MCP or OpenAPI | Raw APIs are exposed and the model can misuse anything they allow |
 | Semantic layer | Governed definitions, metrics and relationships | Agents improvise definitions and give inconsistent numbers |
 | Identity and authorization | User, agent, application and tool authority | One broad service account; no attribution, too much access |
 | Governance and security | Classification, DLP, injection defense, threat detection | Data leaks on the way out and attacks go unseen |
@@ -100,12 +101,12 @@ The AI gateway is the single front door for model traffic and tool traffic, and 
 | 2 | Policy enforcement | Evaluates user, agent, app, capability, classification, purpose, environment, risk and time | Ask the model whether a call is allowed |
 | 3 | Tool mediation | Exposes curated, typed business capabilities per agent | Expose a whole MCP server or a generic pass-through tool |
 | 4 | Context orchestration | Classifies the request and builds a minimal context envelope | Forward the whole conversation and every tool description |
-| 5 | Model and cost routing | Sends each task to the cheapest safe route | Let an expensive autonomous model make access-control decisions |
+| 5 | Model and cost routing | Sends each task to the cheapest safe route | Let any model make access-control decisions |
 | 6 | Full observability | Traces the chain from request to action and measures quality and cost | Leave gaps that stop you replaying an answer later |
 
 ### Context orchestration
 
-Classify the request before any model sees it. Typical classes are conversational knowledge, document retrieval, structured analytics, operational lookup, recommendation, transaction, multi-step process and high-impact action.
+Classify the request before the main reasoning model sees it, using rules or a small classifier that can only choose from a fixed taxonomy. Typical classes are conversational knowledge, document retrieval, structured analytics, operational lookup, recommendation, transaction, multi-step process and high-impact action.
 
 Then build a **context envelope**: the controlled set of facts the request may use. It replaces an uncontrolled pile of documents, tool descriptions, memories and history.
 
@@ -116,7 +117,7 @@ Then build a **context envelope**: the controlled set of facts the request may u
   "purpose": "customer_account_review",
   "authorized_domains": ["crm", "contracts"],
   "data_classification_ceiling": "internal",
-  "time_scope": { "from": "2026-01-01", "to": "2026-09-03" },
+  "time_scope": { "from": "2026-01-01", "to": "2026-11-25" },
   "allowed_operations": ["read"],
   "authoritative_sources": ["crm.production", "contract_registry"],
   "requires_provenance": true,
@@ -128,10 +129,10 @@ Then build a **context envelope**: the controlled set of facts the request may u
 
 | Request needs | Route to |
 | --- | --- |
-| Classification | Small model |
+| Classification | Rules or a small model |
 | Extraction or summarization | Cheap model |
 | Ambiguous cross-domain reasoning | Strong reasoning model |
-| Structured analytics | Specialized model over the semantic layer |
+| Structured analytics | Model writes a query against the semantic layer; the semantic layer computes the result |
 | Calculations | Deterministic code |
 | Access-control decisions | Policy engine, never a model |
 | High-impact action | Human approval |
@@ -149,7 +150,7 @@ A cached answer must never reach someone who could not have produced it. Caching
 - source version
 - freshness boundary
 
-Dropping tenant, entitlement set, agent or channel from the key can serve an answer to someone not authorized for it. Dropping version or freshness serves stale answers.
+Dropping tenant, entitlement set, agent, channel or purpose from the key can serve an answer to someone not authorized for it. Dropping the normalized query makes different questions share one answer. Dropping version or freshness serves stale answers. The key is defense in depth, not the control: re-check authorization on every cache hit.
 
 ### Observability
 
@@ -190,6 +191,7 @@ The system must be able to say who started the request, which app and agent hand
 
 - **Delegated identity** (OAuth on-behalf-of or token exchange) is the default for reads on user-specific systems. The source system then applies the user's own row-level security.
 - **Agent-owned identity** is for background agents that act without a user. Every agent, background or not, gets its own distinct identity with a named owner, narrow scopes and a lifecycle.
+- **Agent-owned calls have no user in the chain.** The user term in the intersection is replaced by the pre-approved scope and time window that the agent's named owner granted.
 - **A single broad service account** is convenient but destroys attribution and usually over-grants access. Avoid it.
 
 ### The policy rule
@@ -247,7 +249,7 @@ The final step checks that the approval matches the exact parameters being execu
 
 Use this list before onboarding any MCP server:
 
-- [ ] Listed in the approved MCP server registry
+- [ ] Listed in the approved MCP server registry (your own curated subregistry: the public MCP Registry is barely moderated)
 - [ ] Named owner
 - [ ] Publisher and provenance metadata
 - [ ] Versioned tool schemas
@@ -291,11 +293,11 @@ The answer then separates five kinds of item:
 
 A good answer reads like this:
 
-> Active services for Customer A as of 2026-09-03: Managed Kubernetes (contract ends 2027-02-28), Cloud migration advisory (monthly retainer), Premium support (renews 2026-12-31). Source: CRM account record and active contract registry. Excluded: two historical proposals and one expired support agreement.
+> Active services for Customer A as of 2026-11-25: Managed Kubernetes (contract ends 2027-02-28), Cloud migration advisory (monthly retainer), Premium support (renews 2026-12-31). Contracted, not yet active: Observability add-on (starts next quarter). Source: CRM account record and active contract registry. Excluded: one historical proposal, one expired support agreement and one discussed AI pilot. One inferred mention (GPU hosting) is flagged, not stated as fact.
 
 ### Enforce permissions before retrieval
 
-Retrieve only what the user may see. Never retrieve broadly and rely on the model to hide unauthorized passages. A broad "search everything" connector is an anti-pattern unless security trimming and classification are robust.
+Retrieve only what the user may see. Never retrieve broadly and rely on the model to hide unauthorized passages. Treat retrieved content and tool output as untrusted: injection detection is probabilistic, so the primary control is that injected text cannot widen the envelope or bypass the policy decision. A broad "search everything" connector is an anti-pattern unless security trimming and classification are robust.
 
 Keep this metadata for every document:
 
@@ -318,8 +320,9 @@ Terms like "customer" or "revenue" have several valid definitions. Without gover
 | Term | Definitions people actually use | What the governed definition must fix |
 | --- | --- | --- |
 | Active customer | Any invoice in 12 months; an active contract today; usage in the last 30 days | One rule, an owner, the time anchor, the authoritative system |
-| Revenue | Booked at signing; recognized per period; invoiced or collected | Approved calculation, currency and period rules |
+| Revenue | Recognized per period (ASC 606 / IFRS 15); often confused with bookings (signed), billings (invoiced) or cash (collected) | Approved calculation, currency and period rules, and which of these the word means in each report |
 | Churn | Non-renewal; usage drops to zero; seat reduction | The event that counts, grace period, customer or revenue churn |
+| Active service | Contracted; provisioned; billed this month | Status taxonomy, effective and end dates, superseded handling |
 | Pipeline | All open opportunities; stage 3 and up; probability-weighted | Stage definitions, valid dimensions, row-level security |
 
 A semantic layer provides canonical entities, metric definitions, relationships, valid dimensions, time semantics, approved calculations, source authority, data quality status, freshness and row-level security behavior.
@@ -328,27 +331,27 @@ Agents should query governed semantic models, not improvise from raw tables. The
 
 ## Mapping to platforms
 
-The design is the same everywhere; only the products change. Most capabilities have a managed product on each major cloud, and gaps are marked. Product names were checked on 25 November 2026 and change often, so confirm them before quoting them to a customer.
+The design is the same everywhere; only the products change. Most capabilities have a managed product on each major cloud, and gaps are marked. Product names were checked on 25 November 2026 and fact-checked against primary sources on 27 November 2026. They change often, so confirm them before quoting them to a customer.
 
 | Capability | Azure | Google Cloud | AWS | Open source / third party |
 | --- | --- | --- | --- | --- |
-| AI gateway | API Management AI Gateway | Apigee, Agent Gateway | API Gateway, AgentCore Gateway | Envoy AI Gateway, Kong AI Gateway, LiteLLM, Portkey |
-| Tool, MCP and agent registry | Azure API Center (private MCP registry), Foundry tool catalog | Agent Registry; Apigee API hub | AWS Agent Registry (AgentCore) | Official MCP Registry, Backstage or Port as catalog |
+| AI gateway | AI Gateway (dedicated), or AI gateway capabilities in API Management | Apigee, Agent Gateway | API Gateway, AgentCore Gateway | Agent Router (formerly Envoy AI Gateway), agentgateway, Kong AI Gateway, LiteLLM, Portkey, Apache APISIX |
+| Tool, MCP and agent registry | Azure API Center (MCP and agent registry), Foundry tool catalog, Microsoft Agent 365 (Agent and Tools Registry) | Agent Registry; Apigee API hub | AWS Agent Registry (AgentCore) | Private, curated registry implementing the official MCP Registry API; Backstage or Port as catalog |
 | Agent runtime | Foundry Agent Service, Microsoft Agent Framework | Agent Runtime (Gemini Enterprise Agent Platform), ADK | Bedrock AgentCore Runtime, Strands Agents | LangGraph, OpenAI Agents SDK, Pydantic AI |
-| Durable workflow and approvals | Logic Apps, Durable Functions | Cloud Workflows, Application Integration | Step Functions | Temporal, n8n |
+| Durable workflow and approvals | Logic Apps, Durable Functions | Workflows, Application Integration | Step Functions | Temporal, n8n |
 | Model catalog and hosting | Foundry model catalog | Model Garden (Gemini Enterprise Agent Platform) | Bedrock | vLLM, KServe, Ollama |
-| Human identity | Entra ID | Cloud Identity | IAM Identity Center | Keycloak, Okta, Auth0 |
-| Agent and workload identity | Microsoft Entra Agent ID, managed identities | Agent Identity, service accounts, Workload Identity Federation | IAM roles, AgentCore Identity | SPIFFE / SPIRE |
-| Delegated user access | Entra Agent ID with on-behalf-of flow | Agent Identity auth manager (3-legged OAuth) | AgentCore Identity, STS | OAuth 2.0 Token Exchange via Keycloak or Okta |
-| Policy decision engine | Conditional Access and APIM policies, plus your own policy engine (OPA or Cedar) for fine-grained decisions | IAM Conditions, Apigee policies | AgentCore Policy, Verified Permissions (Cedar) | OPA, Cedar, OpenFGA |
+| Human identity | Entra ID | Cloud Identity (or Google Workspace) | IAM Identity Center | Keycloak, Okta, Auth0 |
+| Agent and workload identity | Microsoft Entra Agent ID, managed identities | Agent Identity, service accounts, Workload Identity Federation | IAM roles, AgentCore Identity | SPIFFE / SPIRE, Keycloak service accounts |
+| Delegated user access | Entra Agent ID with on-behalf-of flow | Agent Identity auth manager (3-legged OAuth) | AgentCore Identity (on-behalf-of token exchange, 3-legged OAuth, token vault); IAM Identity Center trusted identity propagation | OAuth 2.0 Token Exchange via Keycloak or Okta |
+| Policy decision engine | Conditional Access for agents and AI Gateway / APIM policies, plus your own policy engine (OPA or Cedar) for fine-grained decisions | IAM allow and deny policies with IAM Conditions; Agent Gateway policies (IAM Unified Access Policies, semantic governance, custom authorization via Service Extensions); Apigee policies | AgentCore Policy, Verified Permissions (Cedar) | OPA, Cedar, OpenFGA |
 | Retrieval with security trimming | Foundry IQ (Azure AI Search) | Agent Search (formerly Vertex AI Search) | Bedrock Knowledge Bases (incl. Managed Knowledge Base), OpenSearch | OpenSearch, pgvector with ACL filters |
-| Semantic layer | Fabric semantic models | Looker semantic layer | No first-party equivalent; Cube or dbt Semantic Layer over Athena or Redshift | Cube, dbt Semantic Layer |
+| Semantic layer | Power BI semantic models in Fabric; Fabric IQ ontology (preview) | Looker semantic layer | Quick Sight Topics (BI-scoped); for a cross-tool layer, Cube or dbt Semantic Layer over Athena or Redshift | Cube, dbt Semantic Layer |
 | Catalog, lineage, classification | Purview | Knowledge Catalog (formerly Dataplex Universal Catalog) | SageMaker Catalog, Glue Data Catalog, Macie | DataHub, OpenMetadata |
-| DLP | Purview DLP | Sensitive Data Protection | Macie, Bedrock Guardrails PII filters | Presidio |
-| Prompt-injection and content safety | Azure AI Content Safety (Prompt Shields) | Model Armor | Bedrock Guardrails | LLM Guard, NeMo Guardrails, Llama Guard |
+| DLP | Purview DLP and sensitivity labels | Sensitive Data Protection | Bedrock Guardrails sensitive information filters (inline); Macie (S3 discovery only) | Presidio, custom DLP in the gateway |
+| Prompt-injection and content safety | Azure AI Content Safety (Prompt Shields) | Model Armor | Bedrock Guardrails | NeMo Guardrails, Llama Guard, Llama Prompt Guard 2 / LlamaFirewall |
 | Threat detection and SOC | Defender for Cloud, Sentinel | Security Command Center, Google SecOps | GuardDuty, Security Hub | Falco, Wazuh, Elastic Security |
 | Tracing and evaluation | Foundry tracing and evaluations | Agent Observability, Agent Evaluation, Cloud Trace | AgentCore Observability and Evaluations | OpenTelemetry, Langfuse, Arize Phoenix |
-| Cost allocation | Cost Management | Cloud Billing budgets | Cost Explorer with tags | OpenCost, gateway token accounting |
+| Cost allocation | Cost Management | Cloud Billing budgets | Cost Explorer with tags | OpenCost, gateway-level token accounting |
 
 Amazon Kendra is left out on purpose: it entered maintenance mode on 30 June 2026 and closed to new customers on 30 July 2026.
 
@@ -360,29 +363,29 @@ Build on these open standards so the proprietary parts stay replaceable:
 | --- | --- |
 | MCP (Linux Foundation, Agentic AI Foundation) | The interface between agents and tools |
 | OpenAPI | Descriptions of the underlying business APIs |
-| OAuth 2.0, OIDC, Token Exchange (RFC 8693) | Delegated identity across any identity provider |
+| OAuth 2.0, OIDC, Token Exchange (RFC 8693) | Standard delegated identity: RFC 8693 where the identity provider supports it (e.g. Keycloak, Okta); Entra uses its own on-behalf-of flow |
 | OpenTelemetry (GenAI conventions, still maturing) | Traces and metrics that survive a vendor switch |
 | OPA / Cedar | Policy as code, independent of a cloud |
-| SCIM, SAML | Lifecycle and federation for people and agents |
+| SCIM, SAML / OIDC | Lifecycle and federation for people. SCIM for agents is still an IETF draft; agents authenticate with OAuth and workload identity (SPIFFE) |
 | SPIFFE | Workload identity across clouds and on-prem |
-| A2A (Linux Foundation project) | Agent-to-agent delegation across vendors |
+| A2A (Linux Foundation, Agentic AI Foundation) | Agent-to-agent delegation across vendors |
 
-Sources: [Gemini Enterprise Agent Platform](https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform), [Agent Registry](https://docs.cloud.google.com/agent-registry/manage-mcp-tools), [Agent Identity](https://docs.cloud.google.com/iam/docs/agent-identity-overview), [Agent Search](https://cloud.google.com/enterprise-search?hl=en), [Knowledge Catalog](https://docs.cloud.google.com/knowledge-catalog/docs/transition-dataplex-universal-catalog), [AgentCore release notes](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/release-notes.html), [AWS Agent Registry](https://aws.amazon.com/about-aws/whats-new/2026/08/aws-agent-registry-generally-available), [Kendra availability change](https://docs.aws.amazon.com/kendra/latest/dg/kendra-availability-change.html), [Microsoft Entra Agent ID](https://learn.microsoft.com/en-us/entra/agent-id/whats-new-agent-id), [Foundry private tool catalog](https://learn.microsoft.com/azure/foundry/agents/how-to/private-tool-catalog), [Azure AI Search and Foundry IQ](https://learn.microsoft.com/azure/search/whats-new).
+Sources: [Gemini Enterprise Agent Platform](https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform), [Agent Registry](https://docs.cloud.google.com/agent-registry/manage-mcp-tools), [Agent Identity](https://docs.cloud.google.com/iam/docs/agent-identity-overview), [Agent Search](https://cloud.google.com/enterprise-search?hl=en), [Knowledge Catalog](https://docs.cloud.google.com/knowledge-catalog/docs/transition-dataplex-universal-catalog), [AgentCore release notes](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/release-notes.html), [AWS Agent Registry](https://aws.amazon.com/about-aws/whats-new/2026/08/aws-agent-registry-generally-available), [Kendra availability change](https://docs.aws.amazon.com/kendra/latest/dg/kendra-availability-change.html), [AWS Quick](https://docs.aws.amazon.com/quick/latest/userguide/what-is.html), [Microsoft Entra Agent ID](https://learn.microsoft.com/en-us/entra/agent-id/whats-new-agent-id), [Foundry private tool catalog](https://learn.microsoft.com/azure/foundry/agents/how-to/private-tool-catalog), [Azure AI Search and Foundry IQ](https://learn.microsoft.com/azure/search/whats-new), [Azure AI Gateway](https://learn.microsoft.com/azure/ai-gateway/overview), [Microsoft Agent 365](https://learn.microsoft.com/microsoft-agent-365/overview), [Fabric IQ](https://learn.microsoft.com/fabric/iq/overview), [Quick Sight Topics](https://docs.aws.amazon.com/quick/latest/userguide/topics.html), [Agent Gateway policies](https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview), [Agent Router](https://aaif.io/blog/agent-router-joins-aaif), [LLM Guard (archived)](https://github.com/protectai/llm-guard), [A2A joins AAIF](https://aaif.io/blog/a2a-joins-aaif), [MCP Registry](https://modelcontextprotocol.io/registry/about), [MCP authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization), [OWASP LLM01](https://genai.owasp.org/llmrisk/llm01-prompt-injection/).
 
 ## Adoption roadmap
 
 Adoption runs in five phases, starting with read-only use cases where value is clear and the blast radius is small.
 
-&#91;embedded content: adoption roadmap · 5 phases, 5 automation steps\]
+_Diagram: five adoption phases, ending in a five-step automation ladder. See the Adoption tab of the AI Control Plane Reference._
 
 Phase 5 never jumps straight to autonomy: each step up the ladder needs its own evidence, approval and rollback requirements.
 
 | Phase | Key deliverables |
 | --- | --- |
 | 1. Discover and govern | AI workload and agent inventory, data-source inventory, capability catalog, identity and access model, risk classification, approved patterns, use-case shortlist, baseline observability and cost model |
-| 2. Platform foundation | Landing zone alignment, identities for people and agents, gateway in front of model and tool traffic, agent environments, tool and MCP registry, trimmed retrieval patterns, classification and DLP, tracing, cost allocation, CI/CD with evaluation gates |
+| 2. Platform foundation | Landing zone alignment, identities for people, agents and workloads, gateway in front of model and tool traffic, agent environments, tool and MCP registry, trimmed retrieval patterns, classification and DLP, tracing, cost allocation, CI/CD with evaluation gates |
 | 3. Domain capabilities | Per domain: authoritative systems, canonical entities, typed read tools, semantic models, security trimming, provenance and freshness, action tiers, named domain owner. Example domains: CRM, customer support, finance, HR, engineering operations |
-| 4. Agents and orchestration | Query classification, retrieval planning, model routing, tool selection, short-term state and approved long-term memory, human approval workflows, durable execution with compensation |
+| 4. Agents and orchestration | Query classification, retrieval planning, model routing, tool selection, short-term state and approved long-term memory, multi-agent delegation where justified, human approval workflows, durable execution with compensation |
 | 5. Controlled automation | Move from answer to recommendation, draft, user-approved action and finally policy-approved autonomous action |
 
 Add subagents only when domain boundaries, isolation or specialist evaluation justify them, not because multi-agent systems are fashionable.
@@ -452,8 +455,8 @@ Answer these 12 questions without looking back, then check the key below. Ten or
 3. Identity and authorization; governance and security; observability and economics.
 4. It destroys attribution and usually over-grants access.
 5. The intersection of user, agent, application and tool authority.
-6. Identity, purpose, authorized domains, classification ceiling, time scope, allowed operations, authoritative sources and approval needs. It keeps the model's context minimal and controlled.
-7. Tenant, entitlement set, agent, and application or channel.
+6. Request ID, identity, purpose, authorized domains, classification ceiling, time scope, allowed operations, authoritative sources, and whether provenance and human approval are required. It keeps the model's context minimal and controlled.
+7. Tenant, entitlement set, agent, application or channel, and purpose.
 8. Tier 3; automatic, clearly marked as draft.
 9. That the approval matches the exact parameters being executed.
 10. Models read them and they can steer behavior, so changes need review like prompt or code changes.
@@ -496,6 +499,9 @@ Bring these questions to any design review or vendor pitch. If the other side ca
 - How are tool outputs validated before reaching the model?
 - What DLP policies inspect tool parameters and outputs?
 - How are agent anomalies sent to the SOC?
+- How is long-term memory written, reviewed and expired, and can retrieved content poison it?
+- How are other agents (A2A) authenticated, and is their output treated as untrusted input?
+- What stops one agent's failure from cascading through others?
 
 **Operations**
 
@@ -521,7 +527,7 @@ Bring these questions to any design review or vendor pitch. If the other side ca
 | A2A | Agent-to-agent protocol for delegating work between agents from different vendors |
 | Action tier | One of six levels (0 to 5) that set the default posture for a capability by blast radius |
 | Agent identity | A dedicated non-human identity for an agent, with an owner, scopes and a lifecycle |
-| AI control plane | The combined gateway, runtime, context, semantic, identity, governance and observability layers that govern AI use across an organization |
+| AI control plane | The gateway, runtime, context, capability, semantic, identity, governance and observability layers that govern AI use across an organization |
 | AI gateway | The front door for model and tool traffic that admits, authorizes, routes, limits and records every request |
 | Authoritative source | The system of record that wins for a given entity or metric |
 | Blast radius | How much damage an action can cause if it goes wrong, and how far that damage spreads |
@@ -534,11 +540,13 @@ Bring these questions to any design review or vendor pitch. If the other side ca
 | DLP | Data loss prevention: inspecting and blocking sensitive data as it moves |
 | Dual control | An action that needs two separate people to approve it |
 | Federated | Governance is central while domain teams own and operate their own capabilities |
-| Indirect prompt injection | Instructions hidden in retrieved documents or tool output that try to steer the agent |
+| Direct prompt injection | Instructions in the user's own input that try to override the system's rules |
+| Indirect prompt injection | Instructions embedded, visibly or not, in content the agent processes (retrieved documents, web pages, emails, tool output or tool descriptions) that try to steer it |
 | Kill switch | A way to disable an agent, tool or MCP server immediately during an incident |
 | Landing zone | The pre-configured cloud foundation (accounts, network, identity, policy) that workloads are deployed into |
 | MCP | Model Context Protocol: the standard interface between agents and tools or data services |
-| Policy decision point (PDP) | The deterministic component that evaluates policy and returns allow, pause or deny |
+| Policy decision point (PDP) | The deterministic component that evaluates policy and returns allow or deny, optionally with an obligation such as "requires approval", which the gateway enforces as a pause |
+| Policy enforcement point (PEP) | The component, here the gateway, that intercepts each call, asks the PDP and enforces its decision |
 | Provenance | Where a piece of evidence came from: source, version, owner and date |
 | Row-level security | Filtering which records a user can see inside a table or system, based on who they are |
 | Security trimming | Filtering retrieval results by the user's permissions before content reaches the model |
@@ -546,4 +554,4 @@ Bring these questions to any design review or vendor pitch. If the other side ca
 | SOC | Security operations center: the team and tools that monitor and respond to threats |
 | System of record | The authoritative business system for a type of data or transaction |
 | Tenant | One isolated customer or organization in a shared platform |
-| Tool metadata | A tool's name, description and schema; models read it, so it is a security-sensitive input |
+| Tool metadata | A tool's name, title, description, input and output schemas, and annotations (such as read-only or destructive hints). Models read it, so it is a security-sensitive input; treat server-supplied annotations as untrusted claims and set the risk tier in your own registry |

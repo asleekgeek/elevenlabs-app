@@ -2,3 +2,6 @@
 /.env
 node_modules/
 samples/
+build/
+video/
+.DS_Store

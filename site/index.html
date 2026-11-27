@@ -126,6 +126,7 @@ pre{margin:0;background:var(--surface2);border-radius:6px;padding:12px 14px;over
 .node{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:11px 14px;text-align:left;display:flex;flex-direction:column;gap:3px;min-width:0}
 .node:hover{border-color:var(--accent)}
 .node[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),inset 4px 0 0 var(--accent)}
+.node[data-layer="systems"]{border-style:dashed;background:var(--surface2)}
 .node b{font-family:var(--font-display);font-size:.98rem}
 .node small{color:var(--muted);font-size:.8rem;line-height:1.35}
 .node .prod{font-family:var(--font-mono);font-size:.72rem;color:var(--accent);margin-top:2px}
@@ -189,7 +190,7 @@ select{font:inherit;font-size:.92rem;font-weight:400;text-transform:none;letter-
 .inter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media (max-width:620px){.inter{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lens{border-radius:8px;padding:10px 12px;border:2px solid var(--line);background:var(--surface);min-width:0}
-.lens.ok{border-color:var(--good)} .lens.no{border-color:var(--bad)}
+.lens.ok{border-color:var(--good)} .lens.no{border-color:var(--bad)} .lens.wait{border-color:var(--warn)}
 .lens b{display:block;font-size:.8rem}
 .lens span{font-size:.78rem;color:var(--muted)}
 .trace{display:flex;flex-direction:column;gap:6px}
@@ -249,11 +250,12 @@ footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padd
 <div class="top"><div class="top-in">
   <div class="brand"><i></i>AI Control Plane</div>
   <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
+  <button class="themebtn tourbtn" id="tourbtn" type="button" data-tour-start aria-label="Play the narrated guided tour">▶ Guided tour</button>
   <button class="themebtn" id="themebtn" type="button" aria-label="Toggle colour theme">Theme</button>
 </div></div>
 <div class="wrap"><main id="view"></main>
 <footer>
-  Vendor-neutral rewrite of the internal "Federated AI Control Plane" strategy (originally written for Azure). Product names were checked on 25 November 2026 and move quickly, so confirm them before quoting to a customer.
+  Vendor-neutral rewrite of the internal "Federated AI Control Plane" strategy (originally written for Azure). Product names were checked on 25 November 2026 and fact-checked against primary sources on 27 November 2026. They move quickly, so confirm them before quoting to a customer.
   Sources:
   <a href="https://cloud.google.com/blog/products/ai-machine-learning/introducing-gemini-enterprise-agent-platform">Gemini Enterprise Agent Platform</a>,
   <a href="https://docs.cloud.google.com/agent-registry/manage-mcp-tools">Agent Registry</a>,
@@ -266,7 +268,18 @@ footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padd
   <a href="https://docs.aws.amazon.com/quick/latest/userguide/what-is.html">AWS Quick</a>,
   <a href="https://learn.microsoft.com/en-us/entra/agent-id/whats-new-agent-id">Entra Agent ID</a>,
   <a href="https://learn.microsoft.com/azure/foundry/agents/how-to/private-tool-catalog">Foundry private tool catalog</a>,
-  <a href="https://learn.microsoft.com/azure/search/whats-new">Azure AI Search / Foundry IQ</a>.
+  <a href="https://learn.microsoft.com/azure/search/whats-new">Azure AI Search / Foundry IQ</a>,
+  <a href="https://learn.microsoft.com/azure/ai-gateway/overview">Azure AI Gateway</a>,
+  <a href="https://learn.microsoft.com/microsoft-agent-365/overview">Microsoft Agent 365</a>,
+  <a href="https://learn.microsoft.com/fabric/iq/overview">Fabric IQ</a>,
+  <a href="https://docs.aws.amazon.com/quick/latest/userguide/topics.html">Quick Sight Topics</a>,
+  <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/govern/gateways/agent-gateway-overview">Agent Gateway policies</a>,
+  <a href="https://aaif.io/blog/agent-router-joins-aaif">Agent Router</a>,
+  <a href="https://github.com/protectai/llm-guard">LLM Guard (archived)</a>,
+  <a href="https://aaif.io/blog/a2a-joins-aaif">A2A joins AAIF</a>,
+  <a href="https://modelcontextprotocol.io/registry/about">MCP Registry</a>,
+  <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization">MCP authorization</a>,
+  <a href="https://genai.owasp.org/llmrisk/llm01-prompt-injection/">OWASP LLM01</a>.
 </footer></div>
 
 <script>
@@ -290,11 +303,11 @@ const LAYERS={
   answers:['Who is asking, and from which client?','Which clients are approved to reach the platform at all?'],
   skip:'Shadow clients talk straight to models or tools and bypass every control below.',
   impl:{azure:['Microsoft 365 Copilot','Teams','Custom web apps','IDE clients'],gcp:['Gemini Enterprise','Google Chat / Workspace','Custom web apps','IDE clients'],aws:['AWS Quick','Custom apps (Amplify, ECS)','Slack / Teams bots','IDE clients'],oss:['Open WebUI','LibreChat','Slack / Teams bots','MCP-capable IDE clients']}},
- gateway:{name:'AI access gateway',short:'Admission, policy, routing, quotas, audit',
+ gateway:{name:'AI access gateway',short:'Admission, policy, routing, quotas, inspection, audit',
   job:'The single front door for model traffic and tool traffic. Authenticates, evaluates policy, routes, limits, inspects and stamps every request with a correlation ID.',
   answers:['Is this identity, from this app, allowed to do this, for this purpose?','Which model or route should serve it?','What is the budget and rate limit?'],
   skip:'Each team builds its own chatbot with its own keys. No shared policy, audit or spend control.',
-  impl:{azure:['API Management AI Gateway','Foundry entry points'],gcp:['Apigee (API and AI gateway)','Agent Gateway (Gemini Enterprise Agent Platform)','Cloud Armor at the edge'],aws:['API Gateway','Bedrock AgentCore Gateway','Bedrock Guardrails (inline)'],oss:['Envoy AI Gateway','Kong AI Gateway','LiteLLM proxy','Portkey','Apache APISIX']}},
+  impl:{azure:['AI Gateway (dedicated product for model and MCP traffic)','API Management (AI gateway capabilities)','Foundry connected models (gateway-routed)'],gcp:['Apigee (API and AI gateway)','Agent Gateway (Gemini Enterprise Agent Platform)','Cloud Armor at the edge'],aws:['API Gateway','Bedrock AgentCore Gateway','Bedrock Guardrails (inline)'],oss:['Agent Router (formerly Envoy AI Gateway)','agentgateway','Kong AI Gateway','LiteLLM proxy','Portkey','Apache APISIX']}},
  runtime:{name:'Agent runtime',short:'Planning, semantic interpretation, tool selection, delegation, state',
   job:'Runs the agent loop: classify, plan retrieval, interpret the question semantically, propose tool calls, delegate to subagents, hold state and drive approval workflows. It proposes. It never decides authorization.',
   answers:['What should be retrieved and from where?','Which tool should be proposed next?','When must a human be asked?'],
@@ -304,17 +317,17 @@ const LAYERS={
   job:'Finds evidence with permissions enforced before content reaches the model, and returns it with source URI, version, owner, classification and freshness.',
   answers:['Which sources are authoritative for this question?','Can this user see this passage?','How current is it, and what supersedes it?'],
   skip:'Everything indexed looks like evidence. Superseded drafts and unauthorized passages reach the model.',
-  impl:{azure:['Foundry IQ (Azure AI Search)','Microsoft Graph','SharePoint','Fabric','Cosmos DB'],gcp:['Agent Search (formerly Vertex AI Search)','BigQuery vector search','AlloyDB / Spanner','Drive via Workspace APIs'],aws:['Bedrock Knowledge Bases (incl. Managed Knowledge Base)','OpenSearch Service','S3 + DynamoDB'],oss:['OpenSearch / Elasticsearch','pgvector','Qdrant / Weaviate','Unstructured (ingestion)']}},
+  impl:{azure:['Foundry IQ (Azure AI Search)','Work IQ (Microsoft 365 data, permission-trimmed)','OneLake / Fabric','Cosmos DB (vector search)'],gcp:['Agent Search (formerly Vertex AI Search)','BigQuery vector search','AlloyDB / Spanner','Drive via Workspace APIs'],aws:['Bedrock Knowledge Bases (incl. Managed Knowledge Base)','OpenSearch Service','S3 + DynamoDB'],oss:['OpenSearch / Elasticsearch','pgvector','Qdrant / Weaviate','Unstructured (ingestion)']}},
  capability:{name:'Capability plane',short:'Typed tools and domain agents over business systems (MCP, OpenAPI)',
   job:'Curated, versioned business operations and domain agents with structured parameters and clear read, write or delete semantics. Domain teams own them. A governed catalog curates each tool once and reuses it across agents.',
   answers:['What exact operations exist?','Which are read-only, which change state?','Who owns each tool and its schema?'],
   skip:'Raw APIs or generic pass-through tools get exposed. The model can misuse anything the API allows.',
-  impl:{azure:['MCP servers','Azure API Center (MCP registry)','OpenAPI tools','Azure Functions','Logic Apps'],gcp:['Agent Registry','MCP servers on Cloud Run','Apigee API hub','Cloud Functions'],aws:['AWS Agent Registry','AgentCore Gateway (MCP targets)','Lambda','Step Functions'],oss:['Self-hosted MCP servers','Official MCP Registry','OpenAPI + FastAPI','n8n / Temporal workflows']}},
+  impl:{azure:['MCP servers','Azure API Center (MCP and agent registry)','Microsoft Agent 365 Tools Registry','OpenAPI tools','Azure Functions','Logic Apps'],gcp:['Agent Registry','MCP servers on Cloud Run','Apigee API hub','Cloud Run functions'],aws:['AWS Agent Registry','AgentCore Gateway (MCP targets)','Lambda','Step Functions'],oss:['Self-hosted MCP servers','Curated private MCP registry (fed from the official registry)','OpenAPI + FastAPI','n8n / Temporal workflows']}},
  semantic:{name:'Semantic layer',short:'Business definitions, metrics, relationships',
   job:'Governed meaning for terms like customer, active service, revenue and churn, with time semantics, source authority and row-level security behavior.',
   answers:['What does "active customer" mean here?','Which source wins when systems disagree?','Which calculation is approved?'],
   skip:'The agent improvises definitions from raw tables and gives confident, inconsistent numbers.',
-  impl:{azure:['Fabric semantic models','Purview catalog','Domain metadata'],gcp:['Looker semantic layer (LookML)','BigQuery','Knowledge Catalog (formerly Dataplex Universal Catalog)'],aws:['No first-party semantic layer: Cube or dbt over Athena / Redshift','SageMaker Catalog, Glue Data Catalog','Lake Formation (permissions)'],oss:['Cube','dbt Semantic Layer (MetricFlow)','DataHub / OpenMetadata']}},
+  impl:{azure:['Power BI semantic models (Fabric)','Fabric IQ ontology (preview)','Purview catalog','Domain metadata'],gcp:['Looker semantic layer (LookML)','BigQuery','Knowledge Catalog (formerly Dataplex Universal Catalog)'],aws:['Quick Sight Topics and semantic datasets (BI-scoped)','Cube or dbt Semantic Layer over Athena / Redshift (cross-tool)','SageMaker Catalog, Glue Data Catalog','Lake Formation (permissions)'],oss:['Cube','dbt Semantic Layer (MetricFlow)','DataHub / OpenMetadata']}},
  systems:{name:'Systems of record',short:'CRM, ERP, ITSM, warehouse, documents',
   job:'The authoritative source of business data and transactions. The platform governs access to them and never becomes a second system of record.',
   answers:['Which system is authoritative for each entity?','Is the data current, historical, proposed or superseded?'],
@@ -324,12 +337,12 @@ const LAYERS={
   job:'Four kinds of authority exist: user, agent, application and tool. The effective permission is their intersection, never their union.',
   answers:['Who initiated this?','Is the call user-delegated or agent-owned?','How do we revoke an agent immediately?'],
   skip:'One broad service account does everything. Attribution is lost and access is over-granted.',
-  impl:{azure:['Entra ID','Microsoft Entra Agent ID','Managed identities','OAuth / OBO','Conditional Access'],gcp:['Cloud IAM','Agent Identity','Workload Identity Federation','Context-Aware Access'],aws:['IAM Identity Center','IAM roles','AgentCore Identity','Cognito','Verified Permissions (Cedar)'],oss:['Keycloak / Okta / Auth0','SPIFFE / SPIRE','OPA / OpenFGA','HashiCorp Vault']}},
+  impl:{azure:['Entra ID','Microsoft Entra Agent ID','Managed identities','OAuth / OBO','Conditional Access for agents'],gcp:['Cloud IAM','Agent Identity','Workload Identity Federation','Context-Aware Access'],aws:['IAM Identity Center','IAM roles','AgentCore Identity','Cognito','Verified Permissions (Cedar)'],oss:['Keycloak / Okta / Auth0','SPIFFE / SPIRE','OPA / OpenFGA','HashiCorp Vault']}},
  governance:{name:'Governance and security',short:'DLP, classification, threat detection, red teaming',
   job:'Classification, DLP, prompt-injection defenses, threat detection and policy. It answers "can this data go to this user through this channel?", not only "can the agent reach the source?".',
   answers:['How sensitive is this result and where may it go?','Is this prompt or document attacking the agent?','What goes to the SOC?'],
   skip:'Access is checked at the source but not on the way out. Injection and exfiltration go unseen.',
-  impl:{azure:['Purview (labels, DLP)','Defender for Cloud','Content Safety','Sentinel'],gcp:['Sensitive Data Protection','Model Armor','VPC Service Controls','Security Command Center','Google SecOps'],aws:['Bedrock Guardrails','Macie','GuardDuty','Security Hub','AgentCore Policy'],oss:['LLM Guard / NeMo Guardrails','Presidio (PII)','Falco','Wazuh / SIEM of choice']}},
+  impl:{azure:['Purview (labels, DLP)','Defender for Cloud','Content Safety','Sentinel'],gcp:['Sensitive Data Protection','Model Armor','VPC Service Controls','Security Command Center','Google SecOps'],aws:['Bedrock Guardrails','Macie','GuardDuty','Security Hub','AgentCore Policy'],oss:['NeMo Guardrails / Llama Guard','Presidio (PII)','Falco','Wazuh / SIEM of choice']}},
  observability:{name:'Observability and economics',short:'Traces, quality, latency, tokens, cost',
   job:'One trace from request to action, with quality metrics and cost allocation by agent, department, model and use case.',
   answers:['Can we reconstruct the chain six months later?','What does a successful task cost?','Where do answers go wrong?'],
@@ -348,7 +361,7 @@ VIEWS.overview=()=>`
     <span class="pill acc" style="align-self:flex-start">Team reference · vendor-neutral</span>
     <h1>Do not expose APIs to models and call it a platform. Build a <em>governed capability layer</em>.</h1>
     <p class="lede" style="margin-top:0">MCP is an integration protocol, not a governance architecture. The target is a federated AI control plane: central governance, domain-owned capabilities, and a deterministic policy layer between the model and your systems. It applies on any cloud or on-prem.</p>
-    <div class="row"><button class="btn primary" data-go="architecture">Explore the architecture</button><button class="btn" data-go="policy">Try the policy simulator</button></div>
+    <div class="row"><button class="btn primary" data-tour-start>▶ Play the narrated tour</button><button class="btn" data-go="architecture">Explore the architecture</button><button class="btn" data-go="policy">Try the policy simulator</button></div>
   </div>
   <div class="card" aria-label="Model proposes, policy decides">
     <h4>The one rule</h4>
@@ -395,7 +408,7 @@ VIEWS.overview=()=>`
 <section class="stack">
   <div class="sec-head"><h2>Where to go next</h2></div>
   <div class="grid g4">
-    ${[['architecture','Architecture','Nine layers, click each one. Switch to Azure, Google Cloud, AWS or open source.'],
+    ${[['architecture','Architecture','Nine layers plus the systems-of-record foundation. Switch to Azure, Google Cloud, AWS or open source.'],
        ['gateway','Gateway','Six functions: admission, policy, tool mediation, context, routing, observability.'],
        ['lifecycle','Lifecycle','Follow one request and see which steps are code, model or human.'],
        ['policy','Policy simulator','Change user, agent, tool and approval. Watch the decision.'],
@@ -426,7 +439,7 @@ VIEWS.architecture=()=>{
     <div class="rail"><h4>Cross-cutting</h4>${node('identity')}${node('governance')}${node('observability')}</div>
   </div>
   <div class="card detail">
-    <div class="stack"><div class="row"><h3>${sel.name}</h3><span class="pill acc">${archSel==='identity'||archSel==='governance'||archSel==='observability'?'cross-cutting':'in the request path'}</span></div>
+    <div class="stack"><div class="row"><h3>${sel.name}</h3><span class="pill acc">${archSel==='identity'||archSel==='governance'||archSel==='observability'?'cross-cutting':archSel==='systems'?'foundation, not a layer':'in the request path'}</span></div>
       <p>${sel.job}</p>
       <h4>Questions it answers</h4><ul class="clean">${sel.answers.map(a=>`<li>${a}</li>`).join('')}</ul>
       <h4>If you skip it</h4><p class="muted">${sel.skip}</p></div>
@@ -451,17 +464,17 @@ const FN=[
    <p>Expose business capabilities, not technical endpoints. Typed parameters make intent explicit, validation possible and audit meaningful.</p>
    <div class="vs"><div class="card weak stack"><span class="pill bad" style="align-self:flex-start">Weak</span><code>execute_sql(query: string)</code><code>perform_any_crm_action(payload)</code></div>
    <div class="card strong stack"><span class="pill good" style="align-self:flex-start">Stronger</span><code>find_customer_by_external_id(id)</code><code>list_active_contracts(customer_id)</code><code>get_current_subscription(customer_id)</code><code>create_support_case(customer_id, category, description)</code></div></div>
-   <ul class="clean"><li>Curate the exact tools per agent or domain. Never expose a whole MCP server indiscriminately.</li><li>Choose the authentication model per tool: workload identity, OAuth passthrough or delegated token.</li><li>Return typed, provenance-bearing results.</li></ul>`},
+   <ul class="clean"><li>Curate the exact tools per agent or domain. Never expose a whole MCP server indiscriminately.</li><li>Choose the authentication model per tool: workload identity for agent-owned calls, or a delegated token (token exchange or on-behalf-of) issued for that downstream API. Never pass the caller's token through.</li><li>Return typed, provenance-bearing results.</li></ul>`},
  {id:'context',n:'4',t:'Context orchestration',render:()=>{
-   const env={request_id:'req_8f21',subject:{user_id:'u_1042',department:'sales',tenant_id:'t_acme'},purpose:'customer_account_review',authorized_domains:['crm','contracts'],data_classification_ceiling:'internal',time_scope:{from:'2026-01-01',to:'2026-09-03'},allowed_operations:['read'],authoritative_sources:['crm.production','contract_registry'],requires_provenance:true,requires_human_approval:false};
+   const env={request_id:'req_8f21',subject:{user_id:'u_1042',department:'sales',tenant_id:'t_acme'},purpose:'customer_account_review',authorized_domains:['crm','contracts'],data_classification_ceiling:'internal',time_scope:{from:'2026-01-01',to:'2026-11-25'},allowed_operations:['read'],authoritative_sources:['crm.production','contract_registry'],requires_provenance:true,requires_human_approval:false};
    return `<p>Classify the request first, then give the model only the minimum context it needs. This controlled <b>context envelope</b> replaces an uncontrolled pile of documents, tool descriptions, memories and history.</p>
    <div class="grid g2"><div class="stack"><h4>Request classes</h4><div class="chips">${['Conversational knowledge','Document retrieval','Structured analytics','Operational lookup','Recommendation','Transaction','Multi-step process','High-impact action'].map(x=>`<span>${x}</span>`).join('')}</div>
    <h4>Then decide</h4><ul class="clean small">${['Which domain and which sources are authoritative?','What time range and semantic model apply?','What permissions apply?','Structured data, unstructured, or both?','Is human approval required?','May the result be cached?','Are citations and provenance required?'].map(x=>`<li>${x}</li>`).join('')}</ul></div>
    <div class="stack"><div class="row" style="justify-content:space-between"><h4>Context envelope (example)</h4><button class="btn" data-copy="${esc(JSON.stringify(env,null,2))}">Copy JSON</button></div><pre>${esc(JSON.stringify(env,null,2))}</pre></div></div>`}},
  {id:'routing',n:'5',t:'Model and cost routing',render:()=>`
-   <p>Route by complexity and risk. This also reduces risk: an expensive autonomous model should not be deciding routine access-control questions.</p>
+   <p>Route by complexity and risk. Access-control decisions never go to a model of any size; the policy engine makes them.</p>
    <div class="tw"><table><thead><tr><th>Request needs</th><th>Route to</th></tr></thead><tbody>
-   ${[['Classification','Small local model'],['Extraction or summarization','Cheap model'],['Ambiguous cross-domain reasoning','Strong reasoning model'],['Structured analytics','Specialized model over the semantic layer'],['Calculations','Deterministic code path'],['Access-control decisions','Policy engine, never a model'],['High-impact action','Human approval']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>
+   ${[['Classification','Rules or a small model'],['Extraction or summarization','Cheap model'],['Ambiguous cross-domain reasoning','Strong reasoning model'],['Structured analytics','Model writes a query against the semantic layer; the semantic layer computes the result'],['Calculations','Deterministic code'],['Access-control decisions','Policy engine, never a model'],['High-impact action','Human approval']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>
    <h3>Caching</h3><p class="small">Treat these differently: broadly reusable answers, user-specific answers, permission-sensitive retrieval results, time-sensitive operational data, and action or transaction results.</p>
    <h3>Cache key builder</h3><p class="muted small">A cached answer must never bypass authorization. Untick parts of the key and see what breaks.</p>
    <div id="cachebox"></div>`},
@@ -471,16 +484,17 @@ const FN=[
    <div class="grid g3">${[['Quality',['Grounded-answer rate','Citation and provenance completeness','Retrieval precision and recall','Unsupported-claim rate']],['Safety and control',['Authorization denials','Prompt-injection detections','Human-approval frequency','Time to recover from failed actions']],['Operations and cost',['Tool-call success rate','Time to answer','Tokens by agent, department, model, use case','Cache hit rate','Cost per successful task']]].map(([h,l])=>`<div class="card stack"><h4>${h}</h4><ul class="clean small">${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`}
 ];
 let fnSel=store.get('fnSel','identity');
-const CK=[['tenant','tenant','Different tenants must never share answers'],['ent','entitlement set','Without it, a user can receive an answer built from permissions they lack'],['agent','agent','An answer built under one agent\'s scope can reach an agent with less authority'],['chan','application or channel','A confidential answer cached on a managed device can be served on an unmanaged one'],['purpose','purpose','Answers for one purpose leak into another'],['query','normalized query','Identical questions cannot be matched'],['ver','source version','Stale answers survive source updates'],['fresh','freshness bucket','Time-sensitive data is served past its useful life']];
+const CK=[['tenant','tenant','Different tenants must never share answers'],['ent','user or entitlement set','Without it, a user can receive an answer built from permissions they lack'],['agent','agent','An answer built under one agent\'s scope can reach an agent with less authority'],['chan','application or channel','A confidential answer cached on a managed device can be served on an unmanaged one'],['purpose','purpose','Data obtained for one purpose is served to a request with a different purpose'],['query','normalized query','Different questions collide on one key and get each other\'s answers'],['ver','source version','Stale answers survive source updates'],['fresh','freshness boundary','Time-sensitive data is served past its useful life']];
+const CKSHORT={tenant:'tenant',ent:'ent',agent:'agent',chan:'channel',purpose:'purpose',query:'query',ver:'version',fresh:'fresh'};
 let ckOn=new Set(CK.map(c=>c[0]));
 function renderCache(){
   const box=$('#cachebox');if(!box)return;
-  const key=CK.filter(c=>ckOn.has(c[0])).map(c=>`${c[1].split(' ')[0]}:${({tenant:'t_acme',ent:'e7f3a',agent:'crm-ro',chan:'managed',purpose:'acct_review',query:'q91c',ver:'v212',fresh:'2026-11-25T11'}[c[0]])}`).join(' | ');
+  const key=CK.filter(c=>ckOn.has(c[0])).map(c=>`${CKSHORT[c[0]]}:${({tenant:'t_acme',ent:'e7f3a',agent:'crm-ro',chan:'managed',purpose:'acct_review',query:'q91c',ver:'v212',fresh:'2026-11-25T11'}[c[0]])}`).join(' | ');
   const missing=CK.filter(c=>!ckOn.has(c[0]));
-  const crit=missing.filter(c=>['tenant','ent','agent','chan'].includes(c[0]));
+  const crit=missing.filter(c=>['tenant','ent','agent','chan','purpose','query'].includes(c[0]));
   box.innerHTML=`<div class="grid g2"><div class="stack">${CK.map(c=>`<label class="chk"><input type="checkbox" data-ck="${c[0]}" ${ckOn.has(c[0])?'checked':''}>${c[1]}</label>`).join('')}</div>
    <div class="stack"><pre>${esc(key||'(empty key)')}</pre>
-   ${crit.length?`<div class="callout" style="background:var(--bad-soft)"><b style="color:var(--bad)">Authorization bypass.</b> ${crit.map(c=>c[2]).join('. ')}.</div>`:missing.length?`<div class="callout" style="background:var(--warn-soft)"><b style="color:var(--warn)">Degraded.</b> ${missing.map(c=>c[2]).join('. ')}.</div>`:`<div class="callout"><b>Safe key.</b> Cache hits stay within the same entitlements, purpose and data version.</div>`}</div></div>`;
+   ${crit.length?`<div class="callout" style="background:var(--bad-soft)"><b style="color:var(--bad)">${crit.some(c=>c[0]!=='query')?'Authorization bypass.':'Wrong answers.'}</b> ${crit.map(c=>c[2]).join('. ')}.</div>`:missing.length?`<div class="callout" style="background:var(--warn-soft)"><b style="color:var(--warn)">Degraded.</b> ${missing.map(c=>c[2]).join('. ')}.</div>`:`<div class="callout"><b>Safe key.</b> Cache hits stay within the same entitlements, purpose and data version.</div>`}</div></div>`;
 }
 VIEWS.gateway=()=>{
   const f=FN.find(x=>x.id===fnSel)||FN[0];
@@ -497,10 +511,10 @@ const STAGES=[
  {t:'Plan retrieval',w:'model',who:'Agent runtime',d:'Choose authoritative sources first (CRM, contract registry, billing), documents last.',inp:'envelope',out:'plan: [crm.customer, contracts.active, docs.context]',rec:'Plan and source choices'},
  {t:'Propose tool call',w:'model',who:'Agent runtime',d:'The model emits a typed call from the allowlisted tools only.',inp:'plan + tool schemas',out:'list_active_contracts(customer_id="C-4471")',rec:'Proposed call'},
  {t:'Authorize',w:'det',who:'Policy decision point',d:'Intersect user, agent, app and tool authority with classification, purpose and risk tier. Outcome: allow, pause for approval, or deny.',inp:'proposed call + envelope',out:'{ "decision":"allow", "tier":1, "rules":["user∩agent∩app∩tool"] }',rec:'Decision and matched rules'},
- {t:'Approve (actions only)',w:'human',who:'Human, before anything executes',d:'This example is a read, so it skips this step. For tier 4 and 5 actions, Authorize returns Pause and a person confirms or approves. The approval binds to the exact parameters; if the agent changes them, it must ask again.',inp:'proposed action + params',out:'skipped: tier 1 read (an action would record an approval bound to params hash 9c2e)',rec:'Approver, params hash'},
+ {t:'Approve (actions only)',w:'human',who:'Human, before anything executes',d:'This example is a read, so it skips this step. For tier 4 and 5 actions, Authorize returns Pause unless a pre-approved scope covers a tier 4 action. A person confirms (tier 4) or approves with parameters bound (tier 5); if the agent changes them, it must ask again.',inp:'proposed action + params',out:'skipped: tier 1 read (an action would record an approval bound to params hash 9c2e)',rec:'Approver, params hash'},
  {t:'Execute',w:'det',who:'Capability plane',d:'Run the typed tool with delegated identity. The source system applies its own row-level security.',inp:'validated parameters',out:'3 active contracts, version stamps, owner',rec:'Tool input, output, latency'},
- {t:'Validate output',w:'det',who:'Gateway',d:'Check the schema, scan for injected instructions, apply DLP on the way out, attach provenance and freshness.',inp:'raw tool output',out:'{ "valid":true, "injection":false, "classification":"internal", "as_of":"2026-11-25" }',rec:'Scan results'},
- {t:'Compose answer',w:'model',who:'Agent runtime',d:'Write a grounded answer with citations. Separate confirmed, contracted, historical and proposed items.',inp:'validated context',out:'Active: Managed Kubernetes, Cloud migration advisory, Premium support. Excluded: 2 historical proposals, 1 expired agreement.',rec:'Answer and citations'},
+ {t:'Validate output',w:'det',who:'Gateway',d:'Check the schema, score the output for injected instructions, apply DLP on the way out, attach provenance and freshness. Detection is probabilistic: the real control is that injected text cannot widen the envelope or bypass the policy decision.',inp:'raw tool output',out:'{ "valid":true, "injection_risk":"low", "classification":"internal", "as_of":"2026-11-25" }',rec:'Scan results'},
+ {t:'Compose answer',w:'model',who:'Agent runtime',d:'Write a grounded answer with citations. Separate confirmed, contracted, historical and proposed items.',inp:'validated context',out:'Active: Managed Kubernetes, Cloud migration advisory, Premium support. Contracted, not yet active: Observability add-on. Excluded: 1 historical proposal, 1 expired agreement, 1 discussed AI pilot. Flagged as inferred: GPU hosting mention.',rec:'Answer and citations'},
  {t:'Record',w:'det',who:'Observability',d:'Close the trace with tokens, cost and latency so the chain can be replayed months later.',inp:'all spans',out:'trace c-77a1 sealed',rec:'Full trace, cost'}
 ];
 let stSel=store.get('stSel',5);
@@ -540,7 +554,7 @@ function evalPolicy(s){
   const role=ROLES[s.role],ag=AGENTS[s.agent],ch=CHANNELS[s.chan],t=TOOLS[s.tool],tr=[];
   if(!t.tier&&t.tier!==0){
     tr.push(['f','Capability allowlist','Generic pass-through tool. Not a curated business capability, so it is not in any agent allowlist.']);
-    return{decision:'deny',tr,lens:{user:null,agent:false,app:null,tool:false},tier:null};
+    return{decision:'deny',tr,lens:{user:null,agent:null,app:null,tool:false},toolNote:'not allowlisted',tier:null};
   }
   tr.push(['p','Capability allowlist','Typed business capability, tier '+t.tier+'.']);
   const uOK=role.dom.includes(t.dom);
@@ -560,10 +574,10 @@ function evalPolicy(s){
     else if(t.tier===1)tr.push(['p','Tier posture','Tier 1: automatic, user-authorized.']);
     else if(t.tier===2)tr.push(['i','Tier posture','Tier 2: automatic with stronger policy and extra logging.']);
     else if(t.tier===3)tr.push(['i','Tier posture','Tier 3: automatic, output clearly marked as draft.']);
-    if(s.agent==='auto'&&s.appr!=='scope'){
-      pause('Autonomous background agents operate only inside a pre-approved scope and time window, on every tier.');
-    }else if(s.appr==='changed'&&t.tier>=4){
+    if(s.appr==='changed'&&t.tier>=4){
       pause('Approval no longer applies: parameters changed after approval. Ask again.');
+    }else if(s.agent==='auto'&&s.appr!=='scope'){
+      pause('Autonomous background agents operate only inside a pre-approved scope and time window, on every tier.');
     }else if(t.tier===4){
       if(['user','human','scope'].includes(s.appr))tr.push(['p','Approval','Tier 4 requirement met ('+APPR[s.appr].toLowerCase()+').']);
       else pause('Tier 4 needs user confirmation or a tightly scoped, pre-approved automation.');
@@ -574,13 +588,16 @@ function evalPolicy(s){
       tr.push(['p','Approval','Inside the pre-approved scope and time window.']);
     }
   }
-  return{decision,tr,lens:{user:uOK,agent:aOK,app:cOK,tool:toolOK&&pOK},tier:t.tier};
+  /* Tool lens: red only when purpose fails; not evaluated when another lens already denied; amber while waiting for approval. */
+  const tool=!pOK?false:hard?null:decision==='pause'?'wait':true;
+  return{decision,tr,lens:{user:uOK,agent:aOK,app:cOK,tool},toolNote:!pOK?'purpose missing or mismatched':'',tier:t.tier};
 }
 VIEWS.policy=()=>{
   const r=evalPolicy(sim),V={allow:['Allow','The call proceeds. Everything is logged against the correlation ID.'],pause:['Pause','The call waits for the approval the tier requires. Nothing has executed.'],deny:['Deny','The call is rejected before it reaches the capability. The model only sees a refusal.']}[r.decision];
   const sel=(id,label,opts)=>`<label class="f">${label}<select id="${id}">${Object.entries(opts).map(([k,v])=>`<option value="${k}" ${sim[id.slice(3)]===k?'selected':''}>${esc(typeof v==='string'?v:v.label||v.n)}</option>`).join('')}</select></label>`;
-  const lens=(k,t,sub)=>{const v=r.lens[k];return `<div class="lens ${v===true?'ok':v===false?'no':''}"><b>${t}</b><span>${v===null?'not evaluated':sub[v?0:1]}</span></div>`};
-  return `<div class="sec-head"><h2>Policy decision simulator</h2><p class="lede">The model proposes a call. This deterministic check decides. The effective permission is the intersection of four authorities, so one failing lens blocks the call.</p></div>
+  const lens=(k,t,sub)=>{const v=r.lens[k];const txt=v===null?'not evaluated':v==='wait'?'awaiting approval':(k==='tool'&&v===false&&r.toolNote)?r.toolNote:sub[v?0:1];
+    return `<div class="lens ${v===true?'ok':v===false?'no':v==='wait'?'wait':''}"><b>${t}</b><span>${txt}</span></div>`};
+  return `<div class="sec-head"><h2>Policy decision simulator</h2><p class="lede">The model proposes a call. This deterministic check decides. The effective permission is the intersection of four authorities, so one failing lens blocks the call. An amber lens means the call waits for approval.</p></div>
   <div class="row">${Object.keys(PRESETS).map(k=>`<button class="btn" data-preset="${k}">${k}</button>`).join('')}</div>
   <div class="sim">
    <div class="card stack">${sel('sm_role','User',ROLES)}${sel('sm_agent','Agent',AGENTS)}${sel('sm_tool','Requested tool',TOOLS)}${sel('sm_chan','Channel',CHANNELS)}${sel('sm_purp','Purpose',PURP)}${sel('sm_appr','Approval state',APPR)}</div>
@@ -597,7 +614,7 @@ const TIERS=[
  {t:'Public or static information',p:'Automatic',ex:'Published product docs, public status page.',g:'Rate limits and basic audit.'},
  {t:'Internal read-only',p:'Automatic, user-authorized',ex:'Active contracts for a customer the user may see.',g:'Delegated identity, row-level security at source.'},
  {t:'Sensitive read-only',p:'Automatic with stronger policy and logging',ex:'Invoice totals, employee records.',g:'Classification ceiling per channel, DLP on output, extra audit.'},
- {t:'Drafting or simulation',p:'Automatic, marked as draft',ex:'Draft a contract amendment, simulate a config change.',g:'Output clearly labeled, nothing executes.'},
+ {t:'Drafting or simulation',p:'Automatic, clearly marked as draft',ex:'Draft a contract amendment, simulate a config change.',g:'Output clearly labeled, nothing executes.'},
  {t:'Reversible low-impact action',p:'Confirmation or tightly scoped automation',ex:'Create a support case, update a ticket status.',g:'User confirmation, or pre-approved scope and time window. Undo path exists.'},
  {t:'Irreversible or high-impact action',p:'Human approval, dual control, or prohibited',ex:'Change contracts, send external commitments, delete records, change access rights, initiate payments, modify production infrastructure, share confidential files externally, change employee or customer status.',g:'Approval bound to exact parameters, dual control, kill switch, full replay.'}
 ];
@@ -619,7 +636,7 @@ VIEWS.capabilities=()=>{
 
   <div class="card stack"><div class="row" style="justify-content:space-between"><h3>Approval binds to exact parameters</h3>
     <div class="seg"><button data-tamper="0" aria-pressed="${!tamper}">Agent keeps parameters</button><button data-tamper="1" aria-pressed="${tamper}">Agent edits amount after approval</button></div></div>
-   <div class="life2"><div class="st"><b>draft</b><span class="small muted">amount 12000, term 12m</span></div><div class="st"><b>submit for approval</b><span class="small muted">params hash <code>${approved}</code></span></div><div class="st"><b>human approves</b><span class="small muted">approved hash <code>${approved}</code></span></div><div class="st ${tamper?'bad':''}"><b>apply</b><span class="small">${tamper?`hash <code>${current}</code> ≠ <code>${approved}</code>. Blocked, ask again.`:`hash <code>${current}</code> matches. Executes.`}</span></div></div></div>
+   <div class="life2"><div class="st"><b>draft</b><span class="small muted">amount 12000, term 12m</span></div><div class="st"><b>submit for approval</b><span class="small muted">params hash <code>${approved}</code></span></div><div class="st"><b>human approves</b><span class="small muted">approved hash <code>${approved}</code></span></div><div class="st ${tamper?'bad':''}"><b>apply</b><span class="small">${tamper?`hash <code>${current}</code> ≠ <code>${approved}</code>. Paused: approval no longer matches. Request approval again.`:`hash <code>${current}</code> matches. Executes.`}</span></div></div></div>
 
   <div class="card stack"><div class="row" style="justify-content:space-between"><h3>MCP operating model checklist</h3><div class="row"><span class="pill acc">${done} of ${MCPCHK.length}</span><button class="btn" data-copy-chk="1">Copy as markdown</button><button class="btn" data-reset-chk="1">Reset</button></div></div>
    <div class="prog"><i style="width:${done/MCPCHK.length*100}%"></i></div>
@@ -632,7 +649,7 @@ VIEWS.capabilities=()=>{
 const MENTIONS=[['CRM account: Managed Kubernetes, active','confirmed'],['Contract registry: Premium support, renews 2026-12-31','confirmed'],['Contract registry: Cloud migration advisory, monthly retainer','confirmed'],['Signed order, starts next quarter: Observability add-on','contracted'],['2023 proposal deck: Data platform build','historical'],['Expired support agreement (2024)','historical'],['Sales deck draft: AI pilot discussed','proposed'],['Meeting note mentions "maybe GPU hosting"','inferred']];
 const TERMS={
  'Active customer':{vary:['Has any invoice in 12 months','Has an active contract today','Has usage in the last 30 days'],fix:['Pick one rule and name its owner','State the time anchor (as of date)','Say which system is authoritative']},
- 'Revenue':{vary:['Booked at signing','Recognized per period','Invoiced vs collected'],fix:['Approved calculation logic','Currency and period rules','Source and data quality status']},
+ 'Revenue':{vary:['Recognized per period (ASC 606 / IFRS 15)','Often confused with bookings (signed)','... or with billings (invoiced) and cash (collected)'],fix:['Approved calculation logic','Currency and period rules','Which of these the word means in each report']},
  'Churn':{vary:['Contract non-renewal','Usage drops to zero','Seat reduction counts'],fix:['Event that counts as churn','Grace period','Customer vs revenue churn']},
  'Pipeline':{vary:['All open opportunities','Stage 3 and above only','Weighted by probability'],fix:['Stage definitions','Valid dimensions (region, owner)','Row-level security behavior']},
  'Active service':{vary:['Contracted','Provisioned','Billed this month'],fix:['Status taxonomy','Effective and end dates','Superseded handling']}
@@ -661,7 +678,7 @@ VIEWS.data=()=>{
    <div class="card stack"><h3>Semantic layer: pick a term</h3>
     <div class="seg" role="group" aria-label="Business term">${Object.keys(TERMS).map(k=>`<button data-term="${k}" aria-pressed="${k===termSel}">${k}</button>`).join('')}</div>
     <div class="grid g2"><div class="stack"><h4>Valid definitions people use</h4><ul class="clean small">${tm.vary.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="stack"><h4>The governed layer must fix</h4><ul class="clean small">${tm.fix.map(x=>`<li>${x}</li>`).join('')}</ul></div></div>
-    <p class="muted small">Agents should query governed semantic models, not improvise from raw tables. The agent formulates the question. The model constrains what it means.</p></div>
+    <p class="muted small">Agents should query governed semantic models, not improvise from raw tables. The agent formulates the question. The semantic model constrains what it means.</p></div>
   </div>
   <div class="card stack"><h3>Terms that need a governed definition</h3><div class="chips">${['Customer','Active customer','Contract','Subscription','Product','Service','Revenue','Bookings','Gross margin','Churn','Renewal','Current period','Region','Account owner'].map(x=>`<span>${x}</span>`).join('')}</div></div>
   <div class="card stack"><h3>What a semantic layer provides</h3><div class="chips">${['Canonical entities','Metric definitions','Relationships','Valid dimensions','Time semantics','Approved calculation logic','Source authority','Data quality status','Confidence or freshness','Row-level security behavior'].map(x=>`<span>${x}</span>`).join('')}</div></div>`;
@@ -669,25 +686,25 @@ VIEWS.data=()=>{
 
 /* ===== PLATFORM MAP ===== */
 const MAP=[
- ['AI gateway (model and tool traffic)','API Management AI Gateway','Apigee, Agent Gateway','API Gateway, AgentCore Gateway','Envoy AI Gateway, Kong AI Gateway, LiteLLM, Portkey'],
- ['Tool, MCP and agent registry','Azure API Center (private MCP registry), Foundry tool catalog','Agent Registry; Apigee API hub','AWS Agent Registry (AgentCore)','Official MCP Registry, Backstage or Port as catalog'],
+ ['AI gateway (model and tool traffic)','AI Gateway (dedicated), or AI gateway capabilities in API Management','Apigee, Agent Gateway','API Gateway, AgentCore Gateway','Agent Router (formerly Envoy AI Gateway), agentgateway, Kong AI Gateway, LiteLLM, Portkey, Apache APISIX'],
+ ['Tool, MCP and agent registry','Azure API Center (MCP and agent registry), Foundry tool catalog, Microsoft Agent 365 (Agent and Tools Registry)','Agent Registry; Apigee API hub','AWS Agent Registry (AgentCore)','Private, curated registry implementing the official MCP Registry API; Backstage or Port as catalog'],
  ['Agent runtime and lifecycle','Foundry Agent Service, Microsoft Agent Framework','Agent Runtime (Gemini Enterprise Agent Platform), ADK','Bedrock AgentCore Runtime, Strands Agents','LangGraph, OpenAI Agents SDK, Pydantic AI'],
- ['Durable workflow and approvals','Logic Apps, Durable Functions','Cloud Workflows, Application Integration','Step Functions','Temporal, n8n'],
+ ['Durable workflow and approvals','Logic Apps, Durable Functions','Workflows, Application Integration','Step Functions','Temporal, n8n'],
  ['Model catalog and hosting','Foundry model catalog','Model Garden (Gemini Enterprise Agent Platform)','Bedrock','vLLM, KServe, Ollama'],
- ['Human identity and SSO','Entra ID','Cloud Identity, Workspace','IAM Identity Center','Keycloak, Okta, Auth0'],
+ ['Human identity and SSO','Entra ID','Cloud Identity (or Google Workspace)','IAM Identity Center','Keycloak, Okta, Auth0'],
  ['Agent and workload identity','Microsoft Entra Agent ID, managed identities','Agent Identity, service accounts, Workload Identity Federation','IAM roles, AgentCore Identity','SPIFFE / SPIRE, Keycloak service accounts'],
- ['Delegated user access (on-behalf-of)','Entra Agent ID with on-behalf-of flow','Agent Identity auth manager (3-legged OAuth)','AgentCore Identity (OAuth), STS','OAuth 2.0 Token Exchange via Keycloak or Okta'],
- ['Policy decision engine','Conditional Access and APIM policies, plus your own policy engine','IAM Conditions and deny policies, Apigee policies','AgentCore Policy, Verified Permissions (Cedar)','OPA / Rego, Cedar, OpenFGA'],
+ ['Delegated user access (on-behalf-of)','Entra Agent ID with on-behalf-of flow','Agent Identity auth manager (3-legged OAuth)','AgentCore Identity (on-behalf-of token exchange, 3-legged OAuth, token vault); IAM Identity Center trusted identity propagation','OAuth 2.0 Token Exchange via Keycloak or Okta'],
+ ['Policy decision engine','Conditional Access for agents and AI Gateway / APIM policies, plus your own policy engine (OPA or Cedar) for fine-grained decisions','IAM allow and deny policies with IAM Conditions; Agent Gateway policies (IAM Unified Access Policies, semantic governance, custom authorization via Service Extensions); Apigee policies','AgentCore Policy, Verified Permissions (Cedar)','OPA / Rego, Cedar, OpenFGA'],
  ['Retrieval with security trimming','Foundry IQ (Azure AI Search)','Agent Search (formerly Vertex AI Search)','Bedrock Knowledge Bases (incl. Managed Knowledge Base), OpenSearch','OpenSearch, pgvector with ACL filters'],
- ['Semantic layer and metrics','Fabric semantic models','Looker semantic layer','No first-party semantic layer: Cube or dbt Semantic Layer over Athena or Redshift','Cube, dbt Semantic Layer'],
+ ['Semantic layer and metrics','Power BI semantic models in Fabric; Fabric IQ ontology (preview)','Looker semantic layer','Quick Sight Topics (BI-scoped); for a cross-tool layer, Cube or dbt Semantic Layer over Athena or Redshift','Cube, dbt Semantic Layer'],
  ['Catalog, lineage, classification','Purview','Knowledge Catalog (formerly Dataplex Universal Catalog)','SageMaker Catalog, Glue Data Catalog, Macie','DataHub, OpenMetadata'],
- ['DLP and sensitivity enforcement','Purview DLP and labels','Sensitive Data Protection','Macie, Guardrails PII filters','Presidio, custom DLP in gateway'],
- ['Prompt injection and content safety','Azure AI Content Safety (Prompt Shields)','Model Armor','Bedrock Guardrails','LLM Guard, NeMo Guardrails, Llama Guard'],
+ ['DLP and sensitivity enforcement','Purview DLP and sensitivity labels','Sensitive Data Protection','Bedrock Guardrails sensitive information filters (inline); Macie (S3 discovery only)','Presidio, custom DLP in the gateway'],
+ ['Prompt injection and content safety','Azure AI Content Safety (Prompt Shields)','Model Armor','Bedrock Guardrails','NeMo Guardrails, Llama Guard, Llama Prompt Guard 2 / LlamaFirewall'],
  ['Threat detection and SOC','Defender for Cloud, Sentinel','Security Command Center, Google SecOps','GuardDuty, Security Hub','Falco, Wazuh, Elastic Security'],
  ['Tracing and evaluation','Foundry tracing and evaluations','Agent Observability, Agent Evaluation, Cloud Trace','AgentCore Observability and Evaluations','OpenTelemetry, Langfuse, Arize Phoenix'],
  ['Cost allocation and budgets','Cost Management','Cloud Billing budgets','Cost Explorer with tags','OpenCost, gateway-level token accounting']
 ];
-const SEAMS=[['MCP','Standard interface between agents and tools; hosted by the Linux Foundation (Agentic AI Foundation)'],['OpenAPI','Describe the underlying business APIs'],['OAuth 2.0, OIDC, token exchange (RFC 8693)','Delegated identity across any IdP'],['OpenTelemetry (GenAI conventions)','Traces and metrics that survive a vendor switch; conventions still maturing'],['OPA / Cedar','Policy as code that is not tied to a cloud'],['SCIM, SAML','Lifecycle and federation for people and agents'],['SPIFFE','Workload identity across clouds and on-prem'],['A2A','Agent-to-agent delegation across vendors; a Linux Foundation project']];
+const SEAMS=[['MCP','Standard interface between agents and tools; hosted by the Linux Foundation (Agentic AI Foundation)'],['OpenAPI','Describe the underlying business APIs'],['OAuth 2.0, OIDC, token exchange (RFC 8693)','Standard delegated identity: RFC 8693 where the IdP supports it (e.g. Keycloak, Okta); Entra uses its own on-behalf-of flow'],['OpenTelemetry (GenAI conventions)','Traces and metrics that survive a vendor switch; conventions still maturing'],['OPA / Cedar','Policy as code that is not tied to a cloud'],['SCIM, SAML / OIDC','Lifecycle and federation for people. SCIM for agents is still an IETF draft; agents use OAuth and workload identity (SPIFFE)'],['SPIFFE','Workload identity across clouds and on-prem'],['A2A','Agent-to-agent delegation across vendors; hosted by the Linux Foundation (Agentic AI Foundation)']];
 let mapProv=store.get('mapProv','all'), mapQ='';
 function hl(txt,q){if(!q)return esc(txt);const re=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');return esc(txt).replace(re,'<mark>$1</mark>')}
 function mapRows(){
@@ -708,7 +725,7 @@ VIEWS.map=()=>`<div class="sec-head"><h2>Platform map</h2><p class="lede">Each c
    <li>Run a governed capability catalog: curate each tool once, version and authenticate it, then reuse it across agents.</li>
    <li>Give every agent its own distinct identity, with ownership, lifecycle and access managed centrally.</li>
    <li>Make classification visible to the policy engine: "can the agent reach this source?" is incomplete without "may this data go to this user through this channel?"</li></ul></div>
-  <div class="callout"><b>Hybrid and on-prem:</b> every row has an open-source column, so the same design runs on Kubernetes with Keycloak, OPA, Envoy, KServe or vLLM, OpenTelemetry and a self-hosted MCP registry. Treat managed services as accelerators for the same capabilities.</div>`;
+  <div class="callout"><b>Hybrid and on-prem:</b> every row has an open-source column, so the same design runs on Kubernetes with Keycloak, OPA, Envoy, KServe or vLLM, OpenTelemetry and a private, curated MCP registry. The public MCP Registry is barely moderated, so your approved registry is your own subregistry. Treat managed services as accelerators for the same capabilities.</div>`;
 
 /* ===== ADOPTION ===== */
 const PHASES=[
@@ -722,7 +739,7 @@ const QS={
  'Identity and authorization':['What is the authoritative identity of a user, an agent and an application?','Does the agent act as itself, as the user, or a hybrid?','How is delegated authorization enforced at the source system?','How are row, document and field level permissions preserved?','How do we revoke an agent\'s access immediately?'],
  'Data and semantics':['What is the authoritative source for each business entity and metric?','Which data is current, historical, proposed or superseded?','Where are business definitions maintained?','How are conflicts across CRM, ERP, files and data platforms resolved?','How are freshness, lineage and provenance returned with the answer?'],
  'Tool governance':['Who owns each MCP server?','What is the review process for a new tool?','Are tool descriptions versioned and reviewed?','Can agents discover all tools, or only an allowlisted subset?','How are destructive operations separated from read operations?','What is the emergency kill switch?'],
- 'Security':['How are prompt injection and indirect prompt injection handled?','Are retrieved documents treated as untrusted input?','How are tool outputs validated before reaching the model?','What DLP policies inspect tool parameters and outputs?','How are agent anomalies sent to the SOC?'],
+ 'Security':['How are prompt injection and indirect prompt injection handled?','Are retrieved documents treated as untrusted input?','How are tool outputs validated before reaching the model?','What DLP policies inspect tool parameters and outputs?','How are agent anomalies sent to the SOC?','How is long-term memory written, reviewed and expired, and can retrieved content poison it?','How are other agents (A2A) authenticated, and is their output treated as untrusted input?','What stops one agent\'s failure from cascading through others?'],
  'Operations':['How are agent versions promoted across environments?','How are prompts, tool schemas, policies and semantic definitions tested?','What evaluations are required before production?','What is the rollback strategy?','How are costs allocated to departments and use cases?','What happens when a downstream system is unavailable?'],
  'Accountability':['Who owns an answer that causes a business decision?','Who approves an agent that can change production data?','Can we reconstruct the complete chain six months later?','What evidence must be shown to the user?','What is the incident process when an agent acts incorrectly?']
 };
@@ -802,6 +819,132 @@ document.addEventListener('input',e=>{
 })();
 
 show(location.hash.slice(1)||'overview',false);
+</script>
+
+<style>
+/* ---------- guided tour ---------- */
+.tourbtn{color:var(--accent);border-color:var(--accent);font-weight:600}
+.tour-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(900px,calc(100% - 24px));
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(10,20,30,.22);z-index:45;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.tour-cap{font-size:1.04rem;line-height:1.45;min-height:3em;color:var(--ink)}
+.tour-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tour-row .btn{padding:4px 10px}
+.tour-title{font-family:var(--font-display);font-weight:600;font-size:.9rem}
+.tour-meta{font-size:.78rem;color:var(--muted);font-family:var(--font-mono);white-space:nowrap}
+.tour-bar{height:4px;background:var(--surface2);border-radius:99px;overflow:hidden;flex:1;min-width:80px}
+.tour-bar i{display:block;height:100%;background:var(--accent)}
+.tour-dock select{width:auto;max-width:240px;padding:3px 6px;font-size:.82rem}
+.tour-spot{outline:3px solid var(--accent)!important;outline-offset:3px;border-radius:8px}
+body.touring{padding-bottom:190px}
+@media (max-width:620px){.tour-cap{font-size:.95rem}.tour-dock select{display:none}}
+</style>
+<script id="tour-data" type="application/json">{"chapters":[]}</script>
+<script>
+/* ---------- guided tour: plays narration chapters and drives the views in sync ---------- */
+(function(){
+  const DATA=JSON.parse(document.getElementById('tour-data').textContent);
+  const CH=DATA.chapters||[];
+  const startBtns=()=>$$('[data-tour-start]');
+  if(!CH.length){startBtns().forEach(b=>b.hidden=true);return}
+
+  let ci=0,applied=-1,capIdx=-1,dock=null,recording=false;
+  const audio=new Audio();audio.preload='auto';
+
+  /* Apply one cue: set view state first, then render once, then spotlight. */
+  function act(a){
+    if(!a)return;
+    if('layer' in a)archSel=a.layer;
+    if('prov' in a)archProv=a.prov;
+    if('fn' in a)fnSel=a.fn;
+    if('stage' in a)stSel=a.stage;
+    if('preset' in a)sim={...PRESETS[a.preset]};
+    if('tier' in a)tierSel=a.tier;
+    if('tamper' in a)tamper=a.tamper;
+    if('dmode' in a)dataMode=a.dmode;
+    if('term' in a)termSel=a.term;
+    if('mprov' in a)mapProv=a.mprov;
+    if('mapq' in a)mapQ=a.mapq;
+    if('phase' in a)phSel=a.phase;
+    if('qa' in a)qArea=a.qa;
+    if('cacheOff' in a)ckOn=new Set(CK.map(c=>c[0]).filter(k=>!a.cacheOff.includes(k)));
+    if(a.tab&&a.tab!==current)show(a.tab,false);else rerender();
+    $$('.tour-spot').forEach(e=>e.classList.remove('tour-spot'));
+    const el=a.spot&&$(a.spot);
+    if(el){el.classList.add('tour-spot');el.scrollIntoView({block:a.block||'center',behavior:recording?'instant':'smooth'})}
+    else if(a.scroll==='top')window.scrollTo({top:0,behavior:recording?'instant':'smooth'});
+  }
+  /* Bring the page to the state it should have at time t of chapter c (cues are cumulative). */
+  function stateAt(c,t,force){
+    const cues=CH[c].cues;let k=-1;
+    for(let i=0;i<cues.length;i++)if(cues[i].at<=t+1e-3)k=i;
+    if(force||k<applied){for(let i=0;i<=k;i++)act(cues[i].do);applied=k;return}
+    while(applied<k){applied++;act(cues[applied].do)}
+  }
+  function caption(c,t){
+    const caps=CH[c].caps;let k=-1;
+    for(let i=0;i<caps.length;i++)if(caps[i].at<=t+1e-3)k=i;
+    if(k!==capIdx){capIdx=k;$('#tourcap').textContent=k<0?'':caps[k].text}
+  }
+  const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  function meta(c,t){
+    const d=CH[c].duration||audio.duration||1;
+    $('#tourbar').style.width=Math.min(100,t/d*100)+'%';
+    $('#tourtime').textContent=`${fmt(t)} / ${fmt(d)}`;
+  }
+  function buildDock(){
+    if(dock)return;
+    dock=document.createElement('div');dock.className='tour-dock';dock.setAttribute('role','region');dock.setAttribute('aria-label','Guided tour');
+    dock.innerHTML=`<div class="tour-row"><span class="tour-title" id="tourtitle"></span><span class="tour-meta" id="tourpos"></span>
+      <div class="tour-bar" aria-hidden="true"><i id="tourbar"></i></div><span class="tour-meta" id="tourtime"></span></div>
+      <div class="tour-cap" id="tourcap" aria-live="polite"></div>
+      <div class="tour-row"><button class="btn" id="tourprev" aria-label="Previous chapter">⏮</button><button class="btn primary" id="tourplay">Pause</button>
+      <button class="btn" id="tournext" aria-label="Next chapter">⏭</button>
+      <select id="toursel" aria-label="Chapter">${CH.map((c,i)=>`<option value="${i}">${i+1}. ${esc(c.title)}</option>`).join('')}</select>
+      <select id="tourrate" aria-label="Speed">${[1,1.15,1.3].map(r=>`<option value="${r}">${r}×</option>`).join('')}</select>
+      <span style="flex:1"></span><button class="btn" id="tourclose" aria-label="Close tour">Close</button></div>`;
+    document.body.appendChild(dock);document.body.classList.add('touring');
+    $('#tourplay').onclick=()=>audio.paused?audio.play():audio.pause();
+    $('#tourprev').onclick=()=>load(Math.max(0,ci-1),true);
+    $('#tournext').onclick=()=>ci<CH.length-1&&load(ci+1,true);
+    $('#toursel').onchange=e=>load(+e.target.value,true);
+    $('#tourrate').onchange=e=>{audio.playbackRate=+e.target.value};
+    $('#tourclose').onclick=stop;
+  }
+  function header(c){
+    $('#tourtitle').textContent=CH[c].title;$('#tourpos').textContent=`${c+1}/${CH.length}`;$('#toursel').value=c;
+  }
+  function load(c,play){
+    ci=c;applied=-1;capIdx=-1;buildDock();header(c);
+    const rate=audio.playbackRate;audio.src=CH[c].audio;audio.playbackRate=rate;
+    stateAt(c,0,true);caption(c,0);meta(c,0);
+    if(play)audio.play().catch(()=>{$('#tourplay').textContent='Play'});
+  }
+  function tick(){
+    if(!dock||recording)return;
+    const t=audio.currentTime;stateAt(ci,t);caption(ci,t);meta(ci,t);
+    if(!audio.paused)requestAnimationFrame(tick);
+  }
+  /* If the host refuses a direct media load, fetch the file (same origin) and play it from a blob URL. */
+  audio.addEventListener('error',()=>{
+    const ch=CH[ci];if(!ch||audio.src.startsWith('blob:'))return;
+    fetch(ch.audio).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()})
+      .then(b=>{const rate=audio.playbackRate;audio.src=URL.createObjectURL(b);audio.playbackRate=rate;return audio.play()})
+      .catch(()=>{$('#tourcap').textContent='The narration audio could not be loaded here. Captions and page steps still work: use ⏭ to move on.'});
+  });
+  audio.addEventListener('play',()=>{$('#tourplay').textContent='Pause';requestAnimationFrame(tick)});
+  audio.addEventListener('pause',()=>{$('#tourplay').textContent='Play'});
+  audio.addEventListener('seeked',()=>{applied=-1;stateAt(ci,audio.currentTime,true);caption(ci,audio.currentTime)});
+  audio.addEventListener('ended',()=>{if(ci<CH.length-1)load(ci+1,true);else{$('#tourplay').textContent='Replay';ci=-1}});
+  function start(){if(ci===-1)ci=0;load(ci,true)}
+  function stop(){audio.pause();if(dock){dock.remove();dock=null}document.body.classList.remove('touring');$$('.tour-spot').forEach(e=>e.classList.remove('tour-spot'))}
+  document.addEventListener('click',e=>{if(e.target.closest('[data-tour-start]')){e.preventDefault();if(dock&&!audio.paused)return;start()}});
+  document.addEventListener('keydown',e=>{if(!dock||e.target.matches('input,select,textarea'))return;
+    if(e.key===' '){e.preventDefault();audio.paused?audio.play():audio.pause()}else if(e.key==='Escape')stop()});
+
+  /* Deterministic hook for video recording: render chapter c at time t without playing audio. */
+  window.__tour={chapters:CH,renderAt(c,t){recording=true;if(c!==ci||!dock){ci=c;buildDock();header(c);applied=-1;capIdx=-1}
+    stateAt(c,t,true);caption(c,t);meta(c,t);$('#tourplay').textContent='Pause'}};
+})();
 </script>
 
 </body></html>
