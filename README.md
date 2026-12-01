@@ -2,6 +2,15 @@
 
 A minimal Node.js starter for the [ElevenLabs](https://elevenlabs.io) API, built on the official [`@elevenlabs/elevenlabs-js`](https://www.npmjs.com/package/@elevenlabs/elevenlabs-js) SDK.
 
+## Repository
+
+The source is on GitHub at [asleekgeek/elevenlabs-app](https://github.com/asleekgeek/elevenlabs-app). The repository is private, so you need access to clone it.
+
+```bash
+git clone git@github.com:asleekgeek/elevenlabs-app.git
+cd elevenlabs-app
+```
+
 ## Requirements
 
 - Node.js 20.6 or later (for the `--env-file` flag)
