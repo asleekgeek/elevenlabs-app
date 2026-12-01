@@ -11,6 +11,8 @@ git clone git@github.com:asleekgeek/elevenlabs-app.git
 cd elevenlabs-app
 ```
 
+The narrated tour video (`ai-control-plane-tour.mp4`, about 57 MB) is too large to keep in the repository. Download it from the [v0.1.0 release](https://github.com/asleekgeek/elevenlabs-app/releases/tag/v0.1.0), or rebuild it with `node scripts/record-video.js`.
+
 ## Requirements
 
 - Node.js 20.6 or later (for the `--env-file` flag)
