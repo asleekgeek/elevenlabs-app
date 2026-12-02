@@ -1,0 +1,103 @@
+<script id="tour-data" type="application/json">{"chapters":[]}</script>
+<script>
+/* ---------- guided tour: plays narration chapters and drives the views in sync ---------- */
+(function(){
+  const DATA=JSON.parse(document.getElementById('tour-data').textContent);
+  const CH=DATA.chapters||[];
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  if(!CH.length){$$('[data-tour-start]').forEach(b=>b.hidden=true);return}
+  const S0={...S};
+  let ci=0,applied=-1,capIdx=-1,dock=null,recording=false;
+  const audio=new Audio();audio.preload='auto';
+
+  /* Apply one cue: set view state first, then render once, then spotlight. */
+  function act(a){
+    if(!a)return;
+    if(a.set)Object.assign(S,a.set);
+    if(a.tab&&a.tab!==TAB){TAB=a.tab;render(false);window.scrollTo(0,0);
+      const t=$(`.tab[data-tab="${a.tab}"]`);if(t)t.parentElement.scrollLeft=t.offsetLeft-t.parentElement.clientWidth/2+t.offsetWidth/2}
+    else render(true);
+    $$('.tour-spot').forEach(e=>e.classList.remove('tour-spot'));
+    const el=a.spot&&$(a.spot);
+    if(el){el.classList.add('tour-spot');const room=innerHeight-130-(dock?dock.offsetHeight+24:190);
+      el.scrollIntoView({block:a.block||(el.offsetHeight>room?'start':'center'),behavior:recording?'instant':'smooth'})}
+    else if(a.scroll==='top')window.scrollTo({top:0,behavior:recording?'instant':'smooth'});
+  }
+  /* Bring the page to the state it should have at time t of chapter c (cues are cumulative). */
+  function stateAt(c,t,force){
+    const cues=CH[c].cues;let k=-1;
+    for(let i=0;i<cues.length;i++)if(cues[i].at<=t+1e-3)k=i;
+    if(force||k<applied){Object.assign(S,S0);for(let i=0;i<=k;i++)act(cues[i].do);applied=k;return}
+    while(applied<k){applied++;act(cues[applied].do)}
+  }
+  function caption(c,t){
+    const caps=CH[c].caps;let k=-1;
+    for(let i=0;i<caps.length;i++)if(caps[i].at<=t+1e-3)k=i;
+    if(k!==capIdx){capIdx=k;$('#tourcap').textContent=k<0?'':caps[k].text}
+  }
+  const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  function meta(c,t){
+    const d=CH[c].duration||audio.duration||1;
+    $('#tourbar').style.width=Math.min(100,t/d*100)+'%';
+    $('#tourtime').textContent=`${fmt(t)} / ${fmt(d)}`;
+  }
+  function buildDock(){
+    if(dock)return;
+    dock=document.createElement('div');dock.className='tour-dock';dock.setAttribute('role','region');dock.setAttribute('aria-label','Guided tour');
+    dock.innerHTML=`<div class="tour-row"><span class="tour-title" id="tourtitle"></span><span class="tour-meta" id="tourpos"></span>
+      <div class="tour-bar" aria-hidden="true"><i id="tourbar"></i></div><span class="tour-meta" id="tourtime"></span></div>
+      <div class="tour-cap" id="tourcap" aria-live="polite"></div>
+      <div class="tour-row"><button class="btn" id="tourprev" aria-label="Previous chapter">⏮</button><button class="btn primary" id="tourplay">Pause</button>
+      <button class="btn" id="tournext" aria-label="Next chapter">⏭</button>
+      <select id="toursel" aria-label="Chapter">${CH.map((c,i)=>`<option value="${i}">${i+1}. ${esc(c.title)}</option>`).join('')}</select>
+      <select id="tourrate" aria-label="Speed">${[1,1.15,1.3,1.5].map(r=>`<option value="${r}">${r}×</option>`).join('')}</select>
+      <span style="flex:1"></span><button class="btn" id="tourclose" aria-label="Close tour">Close</button></div>`;
+    document.body.appendChild(dock);document.body.classList.add('touring');
+    $('#tourplay').onclick=()=>audio.paused?audio.play():audio.pause();
+    $('#tourprev').onclick=()=>load(Math.max(0,ci-1),true);
+    $('#tournext').onclick=()=>ci<CH.length-1&&load(ci+1,true);
+    $('#toursel').onchange=e=>load(+e.target.value,true);
+    $('#tourrate').onchange=e=>{audio.playbackRate=+e.target.value};
+    $('#tourclose').onclick=stop;
+  }
+  function header(c){
+    $('#tourtitle').textContent=CH[c].title;$('#tourpos').textContent=`${c+1}/${CH.length}`;$('#toursel').value=c;
+  }
+  function load(c,play){
+    ci=c;applied=-1;capIdx=-1;buildDock();header(c);
+    const rate=audio.playbackRate;audio.src=CH[c].audio;audio.playbackRate=rate;
+    stateAt(c,0,true);caption(c,0);meta(c,0);
+    if(play)audio.play().catch(()=>{$('#tourplay').textContent='Play'});
+  }
+  function tick(){
+    if(!dock||recording)return;
+    const t=audio.currentTime;stateAt(ci,t);caption(ci,t);meta(ci,t);
+    if(!audio.paused)requestAnimationFrame(tick);
+  }
+  /* If the host refuses a direct media load, fetch the file (same origin) and play it from a blob URL. */
+  audio.addEventListener('error',()=>{
+    const ch=CH[ci];if(!ch||!dock||audio.src.startsWith('blob:'))return;
+    fetch(ch.audio).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()})
+      .then(b=>{const rate=audio.playbackRate;audio.src=URL.createObjectURL(b);audio.playbackRate=rate;return audio.play()})
+      .catch(()=>{$('#tourcap').textContent='The narration audio could not be loaded here. Captions and page steps still work: use ⏭ to move on.'});
+  });
+  audio.addEventListener('play',()=>{$('#tourplay').textContent='Pause';requestAnimationFrame(tick)});
+  audio.addEventListener('pause',()=>{if(dock)$('#tourplay').textContent='Play'});
+  audio.addEventListener('seeked',()=>{if(!dock)return;applied=-1;stateAt(ci,audio.currentTime,true);caption(ci,audio.currentTime)});
+  audio.addEventListener('ended',()=>{if(ci<CH.length-1)load(ci+1,true);else{$('#tourplay').textContent='Replay';ci=-1}});
+  function start(){if(ci===-1)ci=0;load(ci,true)}
+  function stop(){
+    audio.pause();
+    if(dock){dock.parentNode.removeChild(dock);dock=null}
+    document.body.classList.remove('touring');
+    $$('.tour-spot').forEach(e=>e.classList.remove('tour-spot'));
+  }
+  document.addEventListener('click',e=>{if(e.target.closest('[data-tour-start]')){e.preventDefault();if(dock&&!audio.paused)return;start()}});
+  document.addEventListener('keydown',e=>{if(!dock||e.target.matches('input,select,textarea,button'))return;
+    if(e.key===' '){e.preventDefault();audio.paused?audio.play():audio.pause()}else if(e.key==='Escape')stop()});
+
+  /* Deterministic hook for video recording and checks: render chapter c at time t without playing audio. */
+  window.__tour={chapters:CH,renderAt(c,t){recording=true;if(c!==ci||!dock){ci=c;buildDock();header(c);applied=-1;capIdx=-1}
+    stateAt(c,t,true);caption(c,t);meta(c,t);$('#tourplay').textContent='Pause'}};
+})();
+</script>

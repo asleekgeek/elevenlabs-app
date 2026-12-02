@@ -1,0 +1,43 @@
+flowchart TB
+  classDef path fill:#E8F1F8,stroke:#2B5C9E,color:#131C26
+  classDef gw fill:#D6ECEF,stroke:#0B6E7F,stroke-width:3px,color:#131C26
+  classDef cross fill:#F3EEFA,stroke:#6444A0,color:#131C26
+  classDef sor fill:#F2F4F6,stroke:#52606E,stroke-dasharray:5 4,color:#131C26
+  classDef pdp fill:#FFF6E0,stroke:#8F5A00,color:#131C26
+
+  subgraph REQ["Request path"]
+    direction TB
+    EXP["<b>1. Experience</b><br/>chat, IDE, collaboration, business apps<br/><i>untrusted until admitted</i>"]:::path
+    GW["<b>2. AI access gateway</b> (PEP)<br/>admission · policy · tool mediation<br/>context envelope · model + cost routing · audit"]:::gw
+    RT["<b>3. Agent runtime</b><br/>classify · plan · propose tool calls<br/>delegate · hold state · drive approvals<br/><i>proposes, never decides</i>"]:::path
+    subgraph TRIO[" "]
+      direction LR
+      CTX["<b>4. Context and retrieval</b><br/>security-trimmed search<br/>provenance + freshness"]:::path
+      CAP["<b>5. Capability plane</b><br/>typed, owned operations<br/>MCP / OpenAPI, curated registry"]:::path
+      SEM["<b>6. Semantic layer</b><br/>governed entities, metrics<br/>source authority"]:::path
+    end
+    SOR[("<b>Systems of record</b> (foundation)<br/>CRM · ERP · ITSM · warehouse · documents<br/><i>stay authoritative</i>")]:::sor
+  end
+
+  PDP{{"Policy decision point<br/>OPA / Cedar<br/>allow · pause · deny"}}:::pdp
+  APR["Human approval<br/>bound to parameter hash"]:::pdp
+
+  subgraph X["Cross-cutting planes"]
+    direction TB
+    IDN["<b>7. Identity and authorization</b><br/>user ∩ agent ∩ app ∩ tool"]:::cross
+    GOV["<b>8. Governance and security</b><br/>classification · DLP · injection defense · SOC"]:::cross
+    OBS["<b>9. Observability and economics</b><br/>one trace per request · quality · cost"]:::cross
+  end
+
+  EXP --> GW --> RT
+  RT --> CTX & CAP & SEM
+  CTX --> SOR
+  CAP --> SOR
+  SEM --> SOR
+  GW <-->|"decide(subject, agent, app, capability, purpose, risk)"| PDP
+  PDP -.->|"pause obligation"| APR
+  RT -.->|"every tool call re-enters the gateway"| GW
+  APR ~~~ IDN
+  style REQ fill:#FFFFFF,stroke:#D3D9E0
+  style TRIO fill:#FFFFFF,stroke:#FFFFFF
+  style X fill:#FBF9FE,stroke:#B7A0E8,stroke-dasharray:4 3

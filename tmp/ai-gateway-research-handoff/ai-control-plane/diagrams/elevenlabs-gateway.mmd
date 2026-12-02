@@ -1,0 +1,34 @@
+flowchart LR
+  classDef caller fill:#E8F1F8,stroke:#2B5C9E,color:#131C26
+  classDef gw fill:#D6ECEF,stroke:#0B6E7F,stroke-width:3px,color:#131C26
+  classDef ctl fill:#FFF6E0,stroke:#8F5A00,color:#131C26
+  classDef ext fill:#F2F4F6,stroke:#52606E,stroke-dasharray:5 4,color:#131C26
+
+  subgraph Callers
+    direction TB
+    S1["scripts/build-narration.js"]:::caller
+    S2["scripts/voice-sample.js"]:::caller
+    S3["index.js (smoke test)"]:::caller
+    S4["future: agent / MCP tool"]:::caller
+  end
+
+  subgraph GW["gateway/ (in-process, wraps client.js)"]
+    direction TB
+    REG["Capability registry<br/>listModels · searchVoices (t0-1)<br/>estimateNarration (t3)<br/>synthesizeNarration (t4, cost-bearing)<br/>cloneVoice (t5, consent-bound)"]:::gw
+    POL["Policy check<br/>caller ∩ capability ∩ voice/model allowlist<br/>∩ char budget ∩ kill switch"]:::ctl
+    APR["Spend approval<br/>approval file bound to request hash"]:::ctl
+    CACHE["Content cache<br/>key = caller · capability · voice · model<br/>· settings · format · text hash"]:::ctl
+    TEL["Telemetry<br/>OTel span per call, chars, est. credits,<br/>cache hit, decision"]:::ctl
+  end
+
+  CL["client.js<br/>single ElevenLabsClient"]:::gw
+  EL[("ElevenLabs API")]:::ext
+
+  S1 & S2 & S3 & S4 --> REG --> POL
+  POL -->|allow| CACHE
+  POL -->|pause| APR -->|hash matches| CACHE
+  POL -->|deny| X["error with reason"]
+  CACHE -->|miss| CL --> EL
+  REG -.-> TEL
+  style Callers fill:#FFFFFF,stroke:#D3D9E0
+  style GW fill:#F7FBFC,stroke:#0B6E7F

@@ -1,0 +1,36 @@
+sequenceDiagram
+  autonumber
+  actor U as User (client app)
+  participant G as AI gateway (PEP)
+  participant C as Classifier<br/>(rules / small model)
+  participant R as Agent runtime<br/>(reasoning model)
+  participant P as Policy decision point
+  participant H as Human approver
+  participant T as Typed tool<br/>(capability plane)
+  participant S as System of record
+  participant O as Trace store
+
+  U->>G: "Which services is customer X buying today?"
+  Note over G: [code] Admit: authN user + client,<br/>attach agent identity, mint correlation ID
+  G->>C: classify (fixed taxonomy only)
+  C-->>G: operational_lookup · domains: crm, contracts
+  Note over G: [code] Build context envelope<br/>(identity, purpose, ceiling, sources, ops)
+  G->>R: question + envelope (model cannot widen it)
+  Note over R: [model] Plan retrieval: authoritative first
+  R->>G: propose list_active_contracts(C-4471)
+  G->>P: decide(user ∩ agent ∩ app ∩ tool, class, purpose, tier)
+  P-->>G: allow (tier 1)
+  opt tier 4 without pre-approved scope, or tier 5
+    G->>H: approve exact parameters (hash)
+    H-->>G: approval bound to hash
+  end
+  G->>T: execute with delegated token (OBO / RFC 8693)
+  T->>S: read, source applies row-level security
+  S-->>T: records
+  T-->>G: typed result + provenance
+  Note over G: [code] Validate output: schema, injection score,<br/>DLP vs channel ceiling, attach freshness
+  G->>R: validated evidence
+  Note over R: [model] Compose grounded answer with citations:<br/>confirmed / contracted / historical / proposed / inferred
+  R-->>G: answer
+  G-->>U: answer + sources
+  G->>O: seal trace: tokens, cost, latency, decisions

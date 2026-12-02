@@ -1,0 +1,18 @@
+
+/* ---------- guided tour ---------- */
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{color:var(--accent-ink);filter:brightness(1.08)}
+.tourbtn{color:var(--accent);border-color:var(--accent);font-weight:600;white-space:nowrap}
+.tour-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(900px,calc(100% - 24px));
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(10,20,30,.22);z-index:45;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.tour-cap{font-size:1.04rem;line-height:1.45;min-height:3em;color:var(--ink)}
+.tour-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tour-row .btn{padding:4px 10px}
+.tour-title{font-family:var(--font-display);font-weight:600;font-size:.9rem}
+.tour-meta{font-size:.78rem;color:var(--muted);font-family:var(--font-mono);white-space:nowrap}
+.tour-bar{height:4px;background:var(--surface2);border-radius:99px;overflow:hidden;flex:1;min-width:80px}
+.tour-bar i{display:block;height:100%;background:var(--accent)}
+.tour-dock select{width:auto;max-width:240px;padding:3px 6px;font-size:.82rem}
+.tour-spot{outline:3px solid var(--accent)!important;outline-offset:3px;border-radius:8px;scroll-margin-top:124px;scroll-margin-bottom:210px}
+body.touring{padding-bottom:200px}
+@media (max-width:620px){.tour-cap{font-size:.95rem}.tour-dock select#toursel{display:none}}
