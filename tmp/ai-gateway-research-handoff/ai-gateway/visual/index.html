@@ -1,0 +1,1028 @@
+<title>AI Gateway Field Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout concept: sticky tab bar over one focused workspace per topic; diagrams first, prose second. Same system as the AI Control Plane Reference. */
+:root{
+  --bg:#F2F4F6; --surface:#FFFFFF; --surface2:#E8ECF0; --ink:#131C26; --muted:#52606E; --line:#D3D9E0;
+  --accent:#0B6E7F; --accent-ink:#FFFFFF; --accent-soft:#D6ECEF;
+  --det:#2B5C9E; --det-soft:#DCE7F5; --model:#A9500A; --model-soft:#F7E4D2; --human:#6444A0; --human-soft:#E6DEF3;
+  --good:#1D7A45; --good-soft:#D9EFE2; --warn:#8F5A00; --warn-soft:#F6E9C9; --bad:#B02F1D; --bad-soft:#F6DAD5;
+  --font-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-display:'Space Grotesk','IBM Plex Sans',system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E141B; --surface:#151D26; --surface2:#1C2630; --ink:#E6ECF2; --muted:#93A1B0; --line:#2A3643;
+  --accent:#4FC1D3; --accent-ink:#06222A; --accent-soft:#12363F;
+  --det:#7FA9E6; --det-soft:#172A44; --model:#F0A25C; --model-soft:#3A2512; --human:#B7A0E8; --human-soft:#2A2145;
+  --good:#5CC98A; --good-soft:#143324; --warn:#E6B04F; --warn-soft:#3A2D10; --bad:#F0806E; --bad-soft:#3E1B16; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E141B; --surface:#151D26; --surface2:#1C2630; --ink:#E6ECF2; --muted:#93A1B0; --line:#2A3643;
+  --accent:#4FC1D3; --accent-ink:#06222A; --accent-soft:#12363F;
+  --det:#7FA9E6; --det-soft:#172A44; --model:#F0A25C; --model-soft:#3A2512; --human:#B7A0E8; --human-soft:#2A2145;
+  --good:#5CC98A; --good-soft:#143324; --warn:#E6B04F; --warn-soft:#3A2D10; --bad:#F0806E; --bad-soft:#3E1B16; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+h1,h2,h3,h4{font-family:var(--font-display);margin:0;line-height:1.2;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:1.5rem;font-weight:600}
+h3{font-size:1.08rem;font-weight:600}
+h4{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-family:var(--font-body)}
+p{margin:0}
+code,.mono{font-family:var(--font-mono);font-size:.84em}
+code{overflow-wrap:anywhere}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);
+  margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px))) calc(-1*max(16px,env(safe-area-inset-right,0px)));
+  padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.top-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:16px;min-height:52px;flex-wrap:wrap;row-gap:0;padding-top:8px}
+.brand{font-family:var(--font-display);font-weight:700;font-size:1rem;white-space:nowrap;display:flex;align-items:center;gap:8px;flex:1}
+.brand i{width:10px;height:10px;border-radius:2px;background:var(--accent);display:inline-block}
+.tabs{display:flex;gap:2px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:thin;order:3;flex-basis:100%}
+@media (max-width:1000px){.tabs{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}}
+.tab{background:none;border:0;padding:15px 11px 13px;white-space:nowrap;color:var(--muted);font-size:.9rem;border-bottom:2px solid transparent}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.themebtn{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:.8rem;color:var(--muted)}
+
+main{padding-top:28px;display:flex;flex-direction:column;gap:28px}
+.lede{color:var(--muted);max-width:68ch;margin-top:8px}
+.sec-head{display:flex;flex-direction:column;gap:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;min-width:0}
+.card.flat{background:var(--surface2);border-color:transparent}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:820px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--surface2);color:var(--muted);white-space:nowrap}
+.pill.det{background:var(--det-soft);color:var(--det)}
+.pill.model{background:var(--model-soft);color:var(--model)}
+.pill.human{background:var(--human-soft);color:var(--human)}
+.pill.good{background:var(--good-soft);color:var(--good)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.acc{background:var(--accent-soft);color:var(--accent)}
+.seg{display:inline-flex;align-self:flex-start;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--surface);max-width:100%;overflow-x:auto}
+.seg button{background:none;border:0;padding:6px 12px;font-size:.84rem;color:var(--muted);border-right:1px solid var(--line);white-space:nowrap}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 12px;font-size:.84rem}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;font-size:1.02rem;color:var(--ink)}
+.callout{border-radius:8px;padding:14px 16px;background:var(--accent-soft);color:var(--ink)}
+.callout b{color:var(--accent)}
+.callout.warn{background:var(--warn-soft)} .callout.warn b{color:var(--warn)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;background:var(--surface2)}
+tr:last-child td{border-bottom:0}
+ul.clean{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+ul.clean li{padding-left:18px;position:relative}
+ul.clean li::before{content:"";position:absolute;left:3px;top:.62em;width:6px;height:6px;border-radius:1px;background:var(--accent)}
+ul.clean.bad li::before{background:var(--bad)}
+ul.clean.good li::before{background:var(--good)}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.num{font-variant-numeric:tabular-nums}
+
+/* overview */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center;padding-top:6px}
+@media (max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(1.9rem,4.4vw,2.8rem);font-weight:700}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.jump{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+.jump:hover{border-color:var(--accent)}
+.jump b{font-family:var(--font-display)}
+.jump span{color:var(--muted);font-size:.85rem}
+.score td,.score th{text-align:center;padding:9px 8px}
+.score td:first-child,.score th:first-child{text-align:left}
+.score td:first-child{font-weight:600}
+.score tr.win td{background:var(--accent-soft)}
+.mk{display:inline-grid;place-items:center;min-width:54px;padding:2px 8px;border-radius:5px;font-size:.76rem;font-weight:600}
+.mk.y{background:var(--good-soft);color:var(--good)} .mk.n{background:var(--bad-soft);color:var(--bad)}
+.mk.p{background:var(--warn-soft);color:var(--warn)} .mk.na{background:var(--surface2);color:var(--muted)}
+.fact b{font-family:var(--font-display);font-size:1.7rem;display:block;line-height:1.1}
+.fact span{font-size:.86rem;color:var(--muted)}
+
+/* list + detail */
+.fn-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px}
+@media (max-width:820px){.fn-layout{grid-template-columns:minmax(0,1fr)}}
+.fn-list{display:flex;flex-direction:column;gap:6px;min-width:0}
+@media (max-width:820px){.fn-list{flex-direction:row;overflow-x:auto;padding-bottom:4px}}
+.fn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:3px}
+@media (max-width:820px){.fn{white-space:nowrap}}
+.fn[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.fn small{color:var(--muted);font-size:.76rem}
+.meter{display:flex;gap:3px;align-items:center}
+.meter i{width:18px;height:8px;border-radius:2px;background:var(--surface2);display:block}
+.meter i.on{background:var(--bad)}
+.meter.lo i.on{background:var(--good)} .meter.mid i.on{background:var(--warn)}
+
+/* ladder */
+.rungs{display:flex;flex-direction:column;gap:0}
+.rung{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;align-items:start}
+.rung .n{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;font-family:var(--font-display);font-weight:700;background:var(--det-soft);color:var(--det)}
+.rung.x .n{background:var(--model-soft);color:var(--model)}
+.rung b{font-family:var(--font-display)}
+.arrow{height:18px;position:relative}
+.arrow::before{content:"";position:absolute;left:30px;top:0;bottom:5px;border-left:2px solid var(--line)}
+.arrow::after{content:"";position:absolute;left:25px;bottom:0;border:5px solid transparent;border-top:6px solid var(--line);border-bottom:0}
+.bars{display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:.86rem}
+@media (max-width:560px){.barrow{grid-template-columns:minmax(0,1fr) auto}.barrow .track{grid-column:1/-1;order:3}}
+.track{height:12px;border-radius:3px;background:var(--surface2);overflow:hidden}
+.track i{display:block;height:100%;background:var(--det);border-radius:3px}
+.track i.alt{background:var(--model)} .track i.rng{background:var(--warn)}
+.surv td{text-align:center}
+.surv td:first-child{text-align:left;font-weight:600}
+.surv th{text-align:center;text-transform:none;letter-spacing:0;font-size:.8rem}
+.surv th small{display:block;font-weight:400;color:var(--muted)}
+.surv th:first-child{text-align:left}
+
+/* landscape */
+tr.pick{cursor:pointer}
+tr.pick:hover td{background:var(--surface2)}
+tr.pick.on td{background:var(--accent-soft)}
+tr.pick td:first-child{font-weight:600;white-space:nowrap}
+.tl{display:flex;flex-direction:column;gap:0;position:relative;padding-left:4px}
+.tl::before{content:"";position:absolute;left:9px;top:8px;bottom:8px;border-left:2px solid var(--line)}
+.tl div{display:grid;grid-template-columns:12px 64px minmax(0,1fr);gap:10px;padding:5px 0;font-size:.88rem;align-items:baseline;position:relative}
+.tl div i{width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--muted);display:block;position:relative;top:2px}
+.tl div.g i{border-color:var(--good);background:var(--good-soft)} .tl div.b i{border-color:var(--bad);background:var(--bad-soft)} .tl div.w i{border-color:var(--warn);background:var(--warn-soft)}
+.tl div span.d{font-family:var(--font-mono);font-size:.76rem;color:var(--muted)}
+
+/* choose */
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:11px 13px;width:100%}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.opt .r{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--muted);margin-top:3px}
+.opt[aria-pressed="true"] .r{border-color:var(--accent);background:radial-gradient(var(--accent) 45%,transparent 50%)}
+.verdict{border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.verdict.allow{background:var(--good-soft)} .verdict.pause{background:var(--warn-soft)} .verdict.deny{background:var(--bad-soft)}
+.verdict .big{font-family:var(--font-display);font-size:1.5rem;font-weight:700;line-height:1.15}
+.verdict.allow .big{color:var(--good)} .verdict.pause .big{color:var(--warn)} .verdict.deny .big{color:var(--bad)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chain span.n{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 9px;font-size:.8rem}
+.chain span.n.hot{border-color:var(--accent);background:var(--accent-soft);font-weight:600}
+.chain span.n.off{opacity:.45;text-decoration:line-through}
+.chain span.a{color:var(--muted)}
+.chk{display:flex;align-items:flex-start;gap:10px;font-size:.9rem;padding:8px 0;border-bottom:1px solid var(--line)}
+.chk:last-child{border-bottom:0}
+.chk input{width:16px;height:16px;accent-color:var(--accent);margin-top:3px;flex:none}
+.prog{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .25s}
+
+/* architecture */
+.arch{display:grid;grid-template-columns:minmax(0,.8fr) 28px minmax(0,1fr) 28px minmax(0,1.25fr);gap:0;align-items:stretch}
+@media (max-width:900px){.arch{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.col>h4{margin-bottom:2px}
+.harrow{position:relative;min-height:22px}
+.harrow::before{content:"";position:absolute;left:4px;right:9px;top:50%;border-top:2px solid var(--line)}
+.harrow::after{content:"";position:absolute;right:3px;top:calc(50% - 5px);border:5px solid transparent;border-left:7px solid var(--line);border-right:0}
+@media (max-width:900px){.harrow::before{left:50%;right:auto;top:2px;bottom:8px;border-top:0;border-left:2px solid var(--line)}
+  .harrow::after{right:auto;left:calc(50% - 5px);top:auto;bottom:2px;border:5px solid transparent;border-top:7px solid var(--line);border-bottom:0}}
+.node{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;min-width:0;width:100%}
+.node:hover{border-color:var(--accent)}
+.node[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft),inset 4px 0 0 var(--accent)}
+.node b{font-family:var(--font-display);font-size:.94rem}
+.node small{color:var(--muted);font-size:.78rem;line-height:1.35}
+.node .ph{font-family:var(--font-mono);font-size:.7rem;color:var(--accent)}
+.node.later{opacity:.38;border-style:dashed}
+.gwbox{border:2px solid var(--accent);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--accent-soft)}
+.zone{border:1px dashed var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.zone>span{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.zone.out{border-color:var(--model)} .zone.out>span{color:var(--model)}
+.rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:900px){.rail{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.rail{grid-template-columns:minmax(0,1fr)}}
+
+/* failover */
+.sim{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+select,textarea{font:inherit;font-size:.92rem;font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%}
+textarea{min-height:58px;resize:vertical;font-size:.88rem}
+.tog{display:flex;gap:8px;align-items:center;font-size:.9rem}
+.tog input{width:16px;height:16px;accent-color:var(--accent)}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:620px){.vs{grid-template-columns:minmax(0,1fr)}}
+.vs .weak{border-top:3px solid var(--bad)} .vs .strong{border-top:3px solid var(--good)}
+
+/* roadmap */
+.gantt{display:grid;gap:6px;min-width:560px}
+.gantt .hd{display:grid;gap:0;font-family:var(--font-mono);font-size:.72rem;color:var(--muted)}
+.gantt .hd span{border-left:1px solid var(--line);padding-left:4px}
+.gantt .ln{display:grid;gap:0;align-items:center;position:relative;min-height:34px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 100%)}
+.gantt .bar{border-radius:6px;padding:6px 10px;font-size:.8rem;font-weight:600;background:var(--det-soft);color:var(--det);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;text-align:left}
+.gantt .bar.poc{background:var(--human-soft);color:var(--human)}
+.gantt .bar.p2{background:var(--accent-soft);color:var(--accent)} .gantt .bar.p3{background:var(--model-soft);color:var(--model)} .gantt .bar.p4{background:var(--human-soft);color:var(--human)}
+.gantt .bar[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
+.qa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.qa:last-child{border-bottom:0}
+@media (max-width:760px){.qa{grid-template-columns:minmax(0,1fr)}}
+.qa .qn{font-family:var(--font-mono);font-size:.74rem;color:var(--accent)}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:.84rem;z-index:40}
+footer{color:var(--muted);font-size:.82rem;border-top:1px solid var(--line);padding-top:16px;margin-top:28px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- guided tour ---------- */
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.primary:hover{color:var(--accent-ink);filter:brightness(1.08)}
+.tourbtn{color:var(--accent);border-color:var(--accent);font-weight:600;white-space:nowrap}
+.tour-dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(900px,calc(100% - 24px));
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(10,20,30,.22);z-index:45;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.tour-cap{font-size:1.04rem;line-height:1.45;min-height:3em;color:var(--ink)}
+.tour-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tour-row .btn{padding:4px 10px}
+.tour-title{font-family:var(--font-display);font-weight:600;font-size:.9rem}
+.tour-meta{font-size:.78rem;color:var(--muted);font-family:var(--font-mono);white-space:nowrap}
+.tour-bar{height:4px;background:var(--surface2);border-radius:99px;overflow:hidden;flex:1;min-width:80px}
+.tour-bar i{display:block;height:100%;background:var(--accent)}
+.tour-dock select{width:auto;max-width:240px;padding:3px 6px;font-size:.82rem}
+.tour-spot{outline:3px solid var(--accent)!important;outline-offset:3px;border-radius:8px;scroll-margin-top:124px;scroll-margin-bottom:210px}
+body.touring{padding-bottom:200px}
+@media (max-width:620px){.tour-cap{font-size:.95rem}.tour-dock select#toursel{display:none}}
+
+/* ---------- whole-field map ---------- */
+.field{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+@media (max-width:820px){.field{grid-template-columns:minmax(0,1fr)}}
+.field ul{list-style:none;margin:0;padding:0}
+.field li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.field li:first-child{border-top:0}
+.field .why{grid-column:1/-1;font-size:.84rem;color:var(--muted)}
+</style>
+
+<div class="top"><div class="top-in">
+  <div class="brand"><i></i>AI Gateway Field Guide</div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Sections"></nav>
+  <button class="themebtn tourbtn" type="button" data-tour-start aria-label="Play the narrated guided tour">▶ Guided tour</button>
+  <button class="themebtn" id="themebtn" type="button" aria-label="Toggle colour theme">Theme</button>
+</div></div>
+<div class="wrap"><main id="view"></main>
+<footer>
+  Visual companion to the research report "AI gateway options on GKE" (2 December 2026). Fact-checked on that date by five independent reviewers; corrections are applied throughout. Figures are list prices and documentation values where a primary source exists, and are marked as vendor, competitor or secondary claims where it does not. Spot-check prices and quotas before budgeting. Phase timings are our estimates, not sourced figures.
+  Sources:
+  <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/standard-paygo">Standard PayGo</a>,
+  <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/priority-paygo">Priority PayGo</a>,
+  <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/use-provisioned-throughput">Provisioned Throughput</a>,
+  <a href="http://status.cloud.google.com/incidents/41E5S3mkTGDfkZuJZH5k">27 Feb 2026 incident</a>,
+  <a href="https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW">12 Jun 2025 incident</a>,
+  <a href="https://cloud.google.com/apigee/pricing">Apigee pricing</a>,
+  <a href="https://docs.cloud.google.com/apigee/docs/api-platform/fundamentals/build-ai-gateway">Apigee AI gateway tutorial</a>,
+  <a href="https://docs.cloud.google.com/api-gateway/docs/model-routing-overview">API Gateway model routing</a>,
+  <a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-gke-inference-gateway">GKE Inference Gateway</a>,
+  <a href="https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-multi-cluster-inference-gateway">Multi-cluster inference limits</a>,
+  <a href="https://cloud.google.com/security/products/model-armor">Model Armor</a>,
+  <a href="https://aigateway.envoyproxy.io/blog/envoy-ai-gateway-is-now-agent-router">Agent Router rename</a>,
+  <a href="https://theagentrouter.ai/release-notes/v1.3">Agent Router v1.3</a>,
+  <a href="https://aigateway.envoyproxy.io/blog/envoy-ai-gateway-reference-architecture/">Two-tier reference architecture</a>,
+  <a href="https://agentgateway.dev/docs/kubernetes/latest/documentation/llm/api-types/gemini">agentgateway Gemini routes</a>,
+  <a href="https://docs.litellm.ai/docs/generateContent">LiteLLM generateContent</a>,
+  <a href="https://docs.litellm.ai/blog/security-incident-oct-21-2026">LiteLLM October incident</a>,
+  <a href="https://docs.getbifrost.ai/enterprise/overview">Bifrost Enterprise</a>,
+  <a href="https://sierra.ai/blog/model-failover">Sierra on model failover</a>,
+  <a href="https://engineering.grab.com/grab-ai-gateway">Grab AI gateway</a>,
+  <a href="https://engineering.zalando.com/posts/2026/08/agentic-engineering-at-zalando-a-snapshot.html">Zalando</a>,
+  <a href="https://llm-d.ai/blog/llm-d-v1.0-state-of-the-art-inference-ready-for-day-2">llm-d 1.0</a>,
+  <a href="https://gpucompare.com/price-index">GPU price index</a>,
+  <a href="https://www.thoughtworks.com/content/dam/thoughtworks/documents/radar/2026/11/tr_technology_radar_vol_35_en.pdf">Thoughtworks Radar Vol 35</a>.
+</footer></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem('agw:'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+             set(k,v){try{localStorage.setItem('agw:'+k,JSON.stringify(v))}catch(e){}}};
+function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),1600)}
+function copyText(text){
+  const done=()=>toast('Copied to clipboard');
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast('Select and copy manually')}ta.remove()};
+  try{navigator.clipboard.writeText(text).then(done,fb)}catch(e){fb()}
+}
+const MK={y:['y','Yes'],n:['n','No'],p:['p','Partly'],na:['na','n/a']};
+const mk=(k,label)=>`<span class="mk ${MK[k][0]}">${label||MK[k][1]}</span>`;
+const li=a=>a.map(x=>`<li>${x}</li>`).join('');
+const head=(t,l)=>`<div class="sec-head"><h2>${t}</h2><p class="lede">${l}</p></div>`;
+const S={google:'apigee',land:'router',fam:'all',wire:'a',ui:'n',arch:'t1',phase:1,kind:'chat',sig:'429',evald:true,deliv:'k8s',rphase:'p1'};
+
+const ORDER=[['overview','Overview'],['google','Google options'],['capacity','Gemini capacity'],['landscape','Gateway landscape'],['choose','Pick a gateway'],['architecture','Architecture'],['failover','Failover'],['selfhosted','Self-hosted models'],['roadmap','Roadmap'],['questions','Open questions']];
+
+/* ---------- overview ---------- */
+const TESTS=['Spread Gemini load','Fail over to a non-Google model','Team access and token limits','No proprietary lock-in'];
+const SCORE=[
+  ['Apigee','y','y','y','n'],
+  ['API Gateway model routing <span class="pill warn">Preview</span>','n','n','p','p'],
+  ['GKE Inference Gateway','na','n','n','p'],
+  ['Vertex capacity features alone','y','n','n','p'],
+  ['Open-source gateway you run on GKE <span class="pill acc">to prove</span>','y','y','y','y']];
+function vOverview(){return `
+<section class="hero">
+  <div class="stack" style="gap:16px">
+    <h1>Own the gateway, <em>rent the capacity</em></h1>
+    <p class="lede" style="margin:0">No Google product gives you Gemini load distribution, failover to a non-Google model, team-level token control and freedom from lock-in at the same time. Run an open-source gateway on GKE and treat Google as a capacity supplier.</p>
+    <div class="quote">Keep one backup outside Google. On 27 February 2026 Gemini returned elevated errors for 1h58m on the global endpoint and in US, Montréal and São Paulo regions, and Provisioned Throughput customers were hit too.</div>
+    <div class="row"><button class="btn primary" data-tour-start>▶ Play the narrated tour</button><button class="btn" data-go="choose">Pick a gateway</button></div>
+  </div>
+  <div class="stack">
+    <h4>Four requirements, scored</h4>
+    <div class="tw"><table class="score"><thead><tr><th>Option</th>${TESTS.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>
+    ${SCORE.map((r,i)=>`<tr class="${i===4?'win':''}"><td>${r[0]}</td>${r.slice(1).map(c=>`<td>${mk(c)}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div>
+    <p class="small muted">Apigee passes three tests and is the deepest lock-in on the list. Software you run yourself passes all four on paper, and no single product does it without caveats. Confirming it on your cluster is what the proof of concept is for.</p>
+  </div>
+</section>
+<section class="grid g3">
+  <div class="card fact"><b class="num">0 extra</b><span>capacity from extra projects. Vertex pay-as-you-go baselines are set per organisation and model, so projects add isolation only. A reading of the documentation: confirm it with Google.</span></div>
+  <div class="card fact"><b class="num">3 candidates</b><span>Agent Router, agentgateway and a hardened LiteLLM, proven side by side for two to three weeks.</span></div>
+  <div class="card fact"><b class="num">2 tiers</b><span>One identity-and-quota gateway on GKE, one inference gateway per external GPU cluster.</span></div>
+</section>
+<section class="stack">
+  <h4>Follow the argument</h4>
+  <div class="grid g3">
+    ${[['google','What Google offers','Five products plus the Vertex capacity features, and how much each ties you in.'],
+       ['capacity','How Gemini capacity works','The ladder inside Gemini and which backups survive which outage.'],
+       ['landscape','The gateway field','Eleven options compared, a map of every product, and what changed in 2026.'],
+       ['choose','Which gateway fits you','Answer two questions, get the candidate, and read the three preconditions.'],
+       ['architecture','The target shape','The two-tier design, growing phase by phase.'],
+       ['failover','When a request may switch models','Try request types and failure signals against the policy.'],
+       ['selfhosted','Your GPUs outside Google','Delivery forms, cold starts and the cost of a standby.'],
+       ['roadmap','Eight to ten weeks, then three phases','What ships when, with triggers and exit criteria.'],
+       ['questions','What only your team knows','Eleven questions, each tied to the decision it changes.']]
+      .map(([id,t,d])=>`<button class="jump" data-go="${id}"><b>${t}</b><span>${d}</span></button>`).join('')}
+  </div>
+</section>
+<div class="callout" id="checked"><b>Fact-checked on 2 December 2026.</b> Five independent, deliberately sceptical reviewers checked the report behind this guide against primary sources: about 160 claims confirmed, 13 wrong or outdated, about 50 imprecise or unsupported, and 46 gaps flagged. Every correction is applied here. The shortlist survived; the timeline, several numbers and three preconditions for the lead candidate changed.</div>
+<div class="callout warn"><b>The question that picks the winner:</b> do the first teams call Vertex or the Gemini Developer API, in native Gemini format or OpenAI format, and with which Gemini-only features? Nobody has that answer yet, and it decides more than any product comparison.</div>`}
+
+/* ---------- google ---------- */
+const GOOGLE={
+  apigee:{n:'Apigee',s:'Passes three tests, fails lock-in',status:'Generally available',lock:[5,'Highest'],verdict:['bad','Rule out as the foundation'],
+    what:`Google's API management platform, positioned for multicloud model routing, an LLM circuit breaker, semantic caching and Model Armor enforcement.`,
+    does:['Token budgets per API product, developer, app or model with the <code>LLMTokenQuota</code> policy, including on streamed responses','Official tutorial routes across Gemini and OpenAI and adds cross-provider fallback',`Google's own stated answer for token budgets, caching and multi-model routing`],
+    not:['Fallback is hand-built policy (a fault rule plus a <code>ServiceCallout</code> that fires on any 4xx or 5xx) with no equivalent runtime elsewhere','The semantic cache pulls in Vertex embeddings and a Vector Search index','Apigee hybrid on your GKE is subscription-only and adds a Cassandra datastore you operate'],
+    cost:'$1,460 per month per region for an Intermediate environment (up to 100 requests a second, 99% SLA) or $3,431 for Comprehensive, plus $100 per million calls for the token-quota policy. About $2,460 or $4,430 a month at 10 million calls in one region, before analytics, Model Armor and Vector Search.'},
+  apigw:{n:'API Gateway model routing',s:'Preview, Google-hosted models only',status:'Public Preview since 3 August 2026',lock:[3,'Medium, low exit cost'],verdict:['warn','Rule out for now, re-read in two quarters'],
+    what:'Google Cloud API Gateway gained OpenAI-compatible model routing, MCP server mode and streaming in 2026. Google pitches it as a managed alternative to client-side proxies.',
+    does:['OpenAI-compatible endpoint in front of Model Garden models, which include Claude and GPT','API keys, JWT and request quotas'],
+    not:[`Routes only to Model Garden models, so it cannot reach a model outside Google's platform`,'Decides on model name only: no weights, no failover on errors','No VPC Service Controls on model-routing gateways','A truncated stream can reach the client as a complete response'],
+    cost:'Not priced in this research. Our view: the blocker is capability, not price.'},
+  gkeig:{n:'GKE Inference Gateway',s:'Right API, wrong layer for now',status:'No extra charge. Launch stage not re-verified',lock:[2,'Low for the API'],verdict:['acc','Keep the API for later'],
+    what:'The llm-d router in Gateway mode. It picks a model-server Pod by KV-cache use, queue depth and LoRA affinity.',
+    does:['Smart load balancing across self-hosted model Pods inside one cluster','Built on the open <code>InferencePool</code> v1 API, which other clouds and gateways implement too'],
+    not:['No provider credentials, team token quotas or cross-provider fallback','An <code>InferencePool</code> selects Pods in the local cluster only','The multi-cluster variant needs GKE clusters in one VPC, so it cannot see GPUs your provider places outside Google Cloud'],
+    cost:'Free. What you keep is the API: the same router runs on any conformant gateway at a GPU vendor.'},
+  capacity:{n:'Vertex capacity features',s:'The real load-distribution levers',status:'Mixed: the Flex tier is still Preview',lock:[2,'Usage-based; commitments of 1 week to 1 year'],verdict:['good','Use, driven from your gateway'],
+    what:'The global endpoint, multi-region endpoints, Provisioned Throughput, and the Priority and Flex pay-as-you-go tiers.',
+    does:['Add real capacity through separate pools and dedicated throughput','Selected with plain HTTP headers, so any gateway can drive them per traffic class','Priority pay-as-you-go has had no ramp limit since 10 September 2026: 10 million tokens a minute per Pro-class model and 50 million per Flash-class model, for the organisation'],
+    not:['No failover to another provider','No per-team limits: the baseline belongs to the whole organisation','Flex is Preview, global only and not offered for Gemini 4. Use off-peak or batch pricing for deferrable work','Provisioned Throughput is dedicated but not isolated from platform faults, and an order can take weeks'],
+    cost:'Provisioned Throughput is roughly $2,700 per global unit per month on a one-month term and $2,000 on a one-year term. One unit is 260 tokens a second on Gemini 4 Argon or Carbon and 685 on Hydrogen, so it beats pay-as-you-go only above roughly 74% utilisation. See the Gemini capacity tab.'},
+  armor:{n:'Model Armor',s:'Detachable safety net',status:'REST API, priced per token',lock:[1,'Lowest: a REST call you can remove'],verdict:['acc','Optional add-on in phase 2'],
+    what:'A prompt and response screening service. Through its REST API it works with any model and only detects; the caller decides whether to block.',
+    does:['Screens for prompt injection and sensitive data and produces audit evidence','Model-agnostic over REST'],
+    not:['Default quota of 1,200 queries a minute per project, which caps you near 600 requests a minute if you screen both prompt and response','Screens up to 65,536 tokens for prompt injection, and only 10,000 in buffered streaming mode','A USENIX Security 2026 paper reports adaptive attacks succeeding about 90% of the time against it and two other detectors'],
+    cost:'$0.10 per million tokens after a free 2 million tokens a month.'},
+  agentgw:{n:'Agent Gateway',s:'Agent traffic: a phase 4 topic',status:'Agent Gateway for GKE in Preview since 12 November 2026',lock:[0,'Not assessed'],verdict:['','Out of scope now, revisit in phase 4'],
+    what:`Google's identity and governance perimeter for agent traffic, including an agent's calls to tools and to models.`,
+    does:['Governs which agents may reach which tools and models'],
+    not:[`By Google staff's own description it does not meter API products, cache prompts or route across third-party models`],
+    cost:'Not priced in this research.'}};
+function meter(n){if(!n)return '';const c=n<=2?'lo':n===3?'mid':'';return `<span class="meter ${c}" role="img" aria-label="Lock-in ${n} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`}
+function vGoogle(){const g=GOOGLE[S.google];return `
+${head('What Google offers','Five products and the Vertex capacity features come up when you ask Google for an AI gateway. Each solves a real problem. None solves all of yours.')}
+<div class="fn-layout">
+  <div class="fn-list">${Object.entries(GOOGLE).map(([k,v])=>`<button class="fn" data-set="google" data-v="${k}" aria-pressed="${k===S.google}"><b>${v.n}</b><small>${v.s}</small></button>`).join('')}</div>
+  <div class="card stack" style="gap:14px">
+    <div class="row" style="justify-content:space-between"><h3>${g.n}</h3><span class="pill ${g.verdict[0]}">${g.verdict[1]}</span></div>
+    <p>${g.what}</p>
+    <div class="row"><span class="pill">${g.status}</span><span class="small muted">Lock-in:</span>${meter(g.lock[0])}<span class="small">${g.lock[1]}</span></div>
+    <div class="vs">
+      <div class="card flat strong stack"><h4>What it does for you</h4><ul class="clean good">${li(g.does)}</ul></div>
+      <div class="card flat weak stack"><h4>Where it stops</h4><ul class="clean bad">${li(g.not)}</ul></div>
+    </div>
+    <p class="small"><b>Cost:</b> ${g.cost}</p>
+  </div>
+</div>
+<div class="callout"><b>The low-lock-in posture:</b> use Google for commodity infrastructure (GKE, Workload Identity Federation, Secret Manager, Cloud Logging, optionally Model Armor) and for model capacity. Put routing, identity mapping and quota logic in software you control. Google publishes no reference architecture for that; you compose it yourself.</div>`}
+
+/* ---------- capacity ---------- */
+const SURV=[['Another Gemini pool (global or us/eu)','y','p','n','n'],['Priority tier header','p','n','n','n'],['Provisioned Throughput','y','n','n','n'],
+  ['Claude on Vertex','y','y','n','n'],['Direct contract with a second provider','y','y','p','p'],['Open model on your own GPUs','y','y','p','p']];
+function vCapacity(){return `
+${head('How Gemini capacity really works','Load distribution inside Gemini is a choice of endpoint and tier. It is not a load balancer over projects and regions.')}
+<div class="grid g2">
+  <div class="stack">
+    <h4>The ladder a request walks</h4>
+    <p class="small muted">The order is this guide's synthesis of Google's documentation, not a sequence Google publishes.</p>
+    <div class="rungs">
+      <div class="rung"><div class="n">1</div><div><b>Provisioned Throughput</b><p class="small muted">Dedicated capacity, though not immune to platform faults. Bound to one project, location, model and version, so a model retirement means a new order. Size it to steady traffic, not peak. Header <code>X-Vertex-AI-LLM-Request-Type: dedicated</code>.</p></div></div>
+      <div class="arrow"></div>
+      <div class="rung"><div class="n">2</div><div><b>Spillover to Standard pay-as-you-go</b><p class="small muted">The default when the purchased throughput is full. Shared pool, no assured throughput under contention.</p></div></div>
+      <div class="arrow"></div>
+      <div class="rung"><div class="n">3</div><div><b>Priority pay-as-you-go</b><p class="small muted">For user-facing overflow. Header <code>X-Vertex-AI-LLM-Shared-Request-Type: priority</code>. 1.8x the Standard price on Google's price page. No ramp limit since 10 September 2026.</p></div></div>
+      <div class="arrow"></div>
+      <div class="rung"><div class="n">4</div><div><b>The next capacity pool</b><p class="small muted">Global has the most headroom. The us and eu multi-region endpoints run on separate pools. Move between them only where residency allows.</p></div></div>
+      <div class="arrow"></div>
+      <div class="rung x"><div class="n">5</div><div><b>A different model family</b><p class="small muted">Only for requests that passed an evaluation on the backup model. See the Failover tab.</p></div></div>
+    </div>
+  </div>
+  <div class="stack" style="gap:14px">
+    <h4>Three kinds of endpoint</h4>
+    <div class="tw"><table><thead><tr><th>Endpoint</th><th>Headroom</th><th>Data residency</th><th>Price</th></tr></thead><tbody>
+      <tr><td><b>Global</b></td><td><span class="pill good">Most</span></td><td><span class="pill bad">No guarantee</span></td><td>Base</td></tr>
+      <tr><td><b>us / eu multi-region</b></td><td><span class="pill warn">Separate pools</span></td><td><span class="pill good">Stays in geography</span></td><td>Plus 10%</td></tr>
+      <tr><td><b>Single region</b></td><td><span class="pill bad">Least</span></td><td><span class="pill">Regional</span></td><td>Plus 10%</td></tr>
+    </tbody></table></div>
+    <h4>Baseline tokens per minute, per organisation and model</h4>
+    <div class="tw"><table class="num"><thead><tr><th>Model class</th><th>Tier 1</th><th>Tier 4 (above $50,000 of 30-day spend)</th></tr></thead><tbody>
+      <tr><td><b>Pro-class</b></td><td>500,000</td><td>10,000,000</td></tr>
+      <tr><td><b>Flash-class</b></td><td>2,000,000</td><td>50,000,000</td></tr>
+    </tbody></table></div>
+    <p class="small muted">The tier belongs to the whole organisation, per model, on the global endpoint. The figures are baselines, not hard caps, and exclude preview models. A 429 signals contention on the shared pool, not a project quota, so extra projects add isolation and cost attribution but no capacity. That is a reading of the documentation; confirm it with your Google account team. A new project also starts under its own ramp-up limits, so move traffic into the gateway project gradually.</p>
+    <div class="callout"><b>What the gateway does inside Gemini:</b> it smooths bursts, retries with backoff, walks the ladder, stamps the right tier header per traffic class, and enforces per-team limits so one team's batch job cannot starve another team's production traffic.</div>
+  </div>
+</div>
+<section class="stack">
+  <h4>Which backup survives which failure</h4>
+  <div class="tw"><table class="surv"><thead><tr><th>Backup</th>
+    <th>Shared-pool contention<small>429s on pay-as-you-go</small></th>
+    <th>Gemini platform incident<small>27 Feb 2026, 1h58m, no EU location listed</small></th>
+    <th>Google Cloud API incident<small>12 Jun 2025, about 7.5 hours for Model Garden models</small></th>
+    <th>Organisation billing or quota problem<small>or an account suspension</small></th></tr></thead><tbody>
+    ${SURV.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(c=>`<td>${mk(c,{y:'Answers',n:'Down too',p:'Partly'}[c])}</td>`).join('')}</tr>`).join('')}
+  </tbody></table></div>
+  <p class="small muted">On 27 February 2026 Google reported elevated error rates on the global endpoint and in Montréal, São Paulo and US regions: mainly 429s on pay-as-you-go and 503s on Provisioned Throughput. No EU location was listed, so an EU pool may be the cheapest first backup where residency allows. Claude on Vertex is a fair interim rung with fixed quotas, never the only backup.</p>
+  <p class="small muted"><b>Why "Partly" in the last two rows:</b> your gateway and its callers run on GKE, so a Google Cloud incident or an account problem can stop them before any backup is reached. And a new account at a second provider starts with low spend and rate limits, so raise them before the day you need them.</p>
+</section>
+<section class="grid g2">
+  <div class="card stack">
+    <h4>List price per million tokens, input + output</h4>
+    <div class="bars num">
+      ${[['Gemini 3.8 Flash, today','$0.75 + $3.75',4.5,''],['Gemini 3.8 Flash, from 1 Jan 2027','$1.50 + $7.50',9,''],['Claude Sonnet 5.5','$2 + $10',12,'alt'],['Gemini 4 Carbon / Argon','$4 + $20',24,''],['Claude Opus 5.5','$4 + $20',24,'alt']]
+        .map(([l,v,x,c])=>`<div class="barrow"><span>${l}</span><div class="track"><i class="${c}" style="width:${x/24*100}%"></i></div><span>${v}</span></div>`).join('')}
+    </div>
+    <p class="small muted">Failing over from Flash to Sonnet costs about 2.7x per token today and about 1.3x from January. The flagship pairing is price-neutral. Non-global endpoints add 10%. OpenAI prices came only from third-party trackers and are left out.</p>
+  </div>
+  <div class="card stack">
+    <h4>If the teams use the Gemini Developer API instead</h4>
+    <ul class="clean">
+      <li>Limits are per project, not per key, and are not guaranteed.</li>
+      <li>Google's API terms forbid circumventing documented limits, so rotating across projects to stack quota is a terms risk.</li>
+      <li>The compliant path is a tier upgrade or moving production traffic to Vertex.</li>
+      <li>Since October 2026 Google reroutes requests for deprecated model IDs to newer models; from 1 December <code>gemini-2.5-pro</code> is answered by <code>gemini-3.8-flash</code>. A pinned model string no longer guarantees stable behaviour.</li>
+      <li>On Vertex retired IDs fail instead: the 2.5 family retired on 20 October 2026 and <code>gemini-3.7-flash</code> retires on 28 January 2027.</li>
+    </ul>
+  </div>
+</section>`}
+
+/* ---------- landscape ---------- */
+const FAM={k8s:'Kubernetes-native',llm:'LLM-native proxy',goog:'Google managed',saas:'Hosted'};
+const LAND={
+ router:{n:'Agent Router',f:'k8s',lic:'Apache-2.0, foundation, no open-core split. Tetrate sells a managed and an enterprise edition',route:'Priority backends plus retries. Clients send OpenAI or Anthropic format; no native Gemini ingress',team:'JWT and OIDC through Envoy Gateway. Per-team token limits with Redis. <code>QuotaPolicy</code> is alpha and fails open by default. No UI',lock:[1,'Lowest, but tied to Envoy Gateway and Gateway API versions'],sec:'24 advisories in 2026, 5 High; fixed in 1.2.x and 1.3',v:['good','Prove: lead candidate'],
+   plus:['The renamed Envoy AI Gateway. v1.0 on 23 June 2026 with five stable <code>v1beta1</code> resources and no schema-breaking changes promised for 1.x','Nine maintainer seats across Bloomberg, Nutanix, AMD, Tetrate and Netflix, with no company holding a majority','Reaches Vertex through Workload Identity with no key files','No SQL database on the request path. About 2 ms of overhead in a Broadcom test on real GPUs',`Google's networking blog pointed to it in November 2026 as the open implementation of token-aware routing`],
+   minus:['Needs Gateway API v1.6 CRDs. GKE manages v1.5.0 at best (from 1.35.2) and reverts newer ones, so the supported releases sit outside what GKE ships today','24 security advisories in 2026, including cross-namespace Secret reads and a token-accounting bypass. Run v1.2.1, v1.3.0 or later','Gemini is a backend, not a request format clients can send. The pull request for native Gemini ingress has been open since March','No semantic cache, key-issuing UI or spend database. Tetrate sells cost attribution, SSO and an admin console as Agent Router Enterprise','A release is supported only until two releases later, so plan an upgrade about every four months']},
+ agw:{n:'agentgateway',f:'k8s',lic:'Apache-2.0, foundation, with a Solo.io enterprise tier',route:'Priority groups and eviction. Accepts native Gemini requests, but only towards Gemini backends',team:'JWT and API keys. Token rate limits per instance, or cluster-wide with a rate limit service you deploy. Budgets are paid on Kubernetes',lock:[2,'Low, but an alpha API'],sec:'12 advisories in 2026, 1 High; 5 fixed in v1.8.0 on 1 December',v:['good','Prove: challenger'],
+   plus:['A Rust proxy with a broader open feature set than Agent Router','Native <code>generateContent</code> routes with thinking config intact','Prompt guards, MCP federation and A2A in the open build','Passive eviction on failures and 429s is open source. v1.8 adds CoreWeave and Nebius as built-in providers','Thoughtworks Radar, November 2026: Assess, with praise for the self-hosted inference use'],
+   minus:['Kubernetes resources are still <code>v1alpha1</code>. Minors ship about monthly: v1.6 and v1.7 each listed five breaking changes, v1.8 four','A native Gemini request routed to another provider is rejected, not translated','No budgets in the open build on Kubernetes: per-key budgets exist only in the standalone binary','Active health checks, the built-in rate limit service and the cost UI are paid',`A competitor's review found the failing request was not retried on the backup. Neither Kubernetes-native gateway retries without an explicit retry policy`]},
+ litellm:{n:'LiteLLM',f:'llm',lic:'MIT core plus a commercial folder, single vendor',route:'Deepest routing. Native Gemini requests translated to any provider',team:'Keys, teams, budgets and a UI are free. SSO, JWT auth and audit logs are paid',lock:[3,'Medium: state in its Postgres schema'],sec:`Two supply-chain compromises, 25+ CVEs by Thoughtworks' count, three on CISA's exploited list`,v:['warn','Prove: contained and hardened'],
+   plus:['The only maintained open option where an unmodified Google GenAI SDK client gets load balancing and cross-provider fallback with budgets shared across replicas. Bifrost does it on one replica','Model groups map directly onto the Gemini ladder: purchased throughput first, pay-as-you-go second','Virtual keys, teams, budgets, spend tracking and an admin UI in the free build',`AWS's own multi-provider reference gateway deploys it. Thoughtworks Radar keeps it in Trial`],
+   minus:['Compromised releases on 24 March and 21 October 2026; in October the images carried a valid signature','Seven more advisories between 30 September and 24 November, two Critical. Since October the most severe fixes reach Enterprise customers first','Only the LTS line (1.108), the current stable and the release candidate get patches, so upgrades can trail by days, not months',`Needs Postgres and Redis. About 110 requests a second on three cores with logging on, in one author's test`,'JWT authentication for workloads, SSO beyond five users and audit logs need the Enterprise licence','The documented Gemini-to-Claude example is an alias remap. A failure-triggered hop on a native request has to be tested']},
+ bifrost:{n:'Bifrost',f:'llm',lic:'Apache-2.0 core plus an enterprise build, seed-stage vendor',route:'Weighted keys and fallback chains. Native Gemini requests translated',team:'Customer, team and key hierarchy is free. No shared state across replicas',lock:[3,'Medium: high availability needs a licence'],sec:'Three advisories in 2026: one Critical (unauthenticated remote code execution with management auth off by default), two High',v:['','Reserve, same security review'],
+   plus:[`Go, about 1,540 requests a second and 2.4 ms added latency in the same single-author test`,'A drop-in endpoint for the Google GenAI SDK','Documents GKE Workload Identity explicitly'],
+   minus:['No shared state in the open build: several replicas mean per-pod budgets and limits. Clustering, the circuit breaker, SSO and audit logs are paid','Management authentication is off by default, which is what made the Critical advisory exploitable. Pin 2.1.0 or later and never expose the management port','The sponsor is a seed-stage company on a $3M raise from 2024']},
+ portkey:{n:'Portkey gateway',f:'llm',lic:'MIT, owned by Palo Alto Networks',route:'Fallback, retries and balancing',team:'None in the released 1.x build',lock:[4,'Rising'],sec:'Not checked',v:['bad','Rule out'],
+   plus:['A 2.0 pre-release branch promises budgets and access control, but nothing is tagged'],minus:['Acquired by Palo Alto Networks on 29 May 2026. No tagged release of the open gateway since 12 January 2026 and no commit on the default branch since 25 May','Governance and observability live in a hosted platform']},
+ kong:{n:'Kong',f:'k8s',lic:'Enterprise licence for every AI essential',route:'Paid plugin',team:'Paid plugin',lock:[4,'High'],sec:'Not researched',v:['bad','Rule out'],
+   plus:['Familiar to many platform teams as a general API gateway (our view)'],minus:['Multi-target balancing and failover, token limits and semantic cache are all enterprise plugins','The open-source repository has no release beyond the 3.9 line: patches only, no new minors']},
+ higress:{n:'Higress and APISIX',f:'k8s',lic:'Apache-2.0. Higress is a CNCF sandbox project',route:'Yes, through a plugin model',team:'Token limits with Redis',lock:[2,'Low to medium'],sec:'Not researched',v:['','Fallback only'],
+   plus:['Token limits, multi-provider balancing and semantic caching in open source'],minus:['Higress needs a service-account JSON key for Vertex and pulls images from Alibaba registries by default','APISIX defaults to etcd and configures AI behaviour as plugins per route']},
+ apigee:{n:'Apigee',f:'goog',lic:'Proprietary managed service',route:'Yes, including non-Google models',team:'Yes, with <code>LLMTokenQuota</code>',lock:[5,'Highest'],sec:'Not researched',v:['bad','Rule out as the foundation'],
+   plus:['Meets three of the four requirements today'],minus:['Routing and fallback logic live in Apigee-specific policy bundles','From $1,460 a month per region before per-call charges']},
+ apigw:{n:'API Gateway model routing',f:'goog',lic:'Proprietary managed service, Preview',route:'Google-hosted models only, by model name',team:'Keys, JWT and request quotas',lock:[3,'Medium, low exit cost'],sec:'Not researched',v:['warn','Rule out for now'],
+   plus:['Nothing to operate (our view)'],minus:[`Cannot reach a model outside Google's platform or fail over on errors`]},
+ gkeig:{n:'GKE Inference Gateway',f:'goog',lic:'Open API, managed implementation',route:'Not applicable to hosted models',team:'None',lock:[2,'Low for the API'],sec:'Not researched',v:['acc','Keep the API for later'],
+   plus:['The right router for self-hosted model Pods'],minus:['Cannot see clusters outside one Google VPC']},
+ hosted:{n:'Hosted routers',f:'saas',lic:'Proprietary services',route:'Yes',team:'Varies',lock:[4,'High'],sec:'Not researched',v:['bad','Rule out'],
+   plus:['Fastest to start (our view)'],minus:['OpenRouter, Cloudflare AI Gateway, Vercel AI Gateway and Requesty each put a third party in the prompt path','Stripe closed its acquisition of OpenRouter on 10 November 2026, and Hugging Face Inference Providers now routes through OpenRouter']}};
+const TL=[['12 Jan','Last tagged release of the open Portkey gateway','w'],['24 Mar','LiteLLM releases compromised on PyPI for about 40 minutes','b'],['29 May','Palo Alto Networks completes its acquisition of Portkey','w'],['4 Jun','agentgateway joins the Agentic AI Foundation','g'],['12 Jun','TensorZero archives its repository','w'],['23 Jun','Envoy AI Gateway reaches v1.0 with a stable v1beta1 core API','g'],['3 Aug','Google API Gateway adds model routing in Preview',''],['19 Aug','Stripe announces its acquisition of OpenRouter','w'],['2 Sep',`A third LiteLLM vulnerability joins CISA's exploited list`,'b'],['10 Sep','Envoy AI Gateway is renamed Agent Router under the Agentic AI Foundation','g'],['23 Sep','Bifrost publishes a Critical unauthenticated remote-code-execution advisory','b'],['20 Oct','llm-d reaches 1.0','g'],['21 Oct','LiteLLM release pipeline compromised: PyPI and Docker tags, validly signed','b'],['27 Oct','LiteLLM starts sending its most severe fixes to Enterprise customers first','w'],['10 Nov','Stripe closes the OpenRouter acquisition','w'],['15 Nov','LiteLLM starts keyless image signing',''],['18 Nov','Agent Router v1.3 ships; its token-budget resource is still alpha',''],['1 Dec','agentgateway v1.8 ships with five security fixes',''],['1 Dec','Google reroutes more deprecated Gemini model IDs on the Developer API, a practice that began in October','w']];
+/* FIELD-START */
+/* The whole field: every product that came up in the research, earlier in the project or in the fact check, with its verdict. */
+const FV={prove:['acc','Prove in the PoC'],reserve:['','In reserve'],use:['good','Use as a building block'],out:['bad','Ruled out'],scope:['warn','Wrong layer'],never:['warn','Never a candidate']};
+const FIELD=[
+ ['Kubernetes-native, open source',[
+  ['Agent Router','prove','Lead candidate. The renamed Envoy AI Gateway: foundation-governed, no open-core split, no SQL database on the request path. Needs a newer Gateway API than GKE manages today.'],
+  ['agentgateway','prove','Challenger. Replaced Gloo AI Gateway and the AI gateway inside kgateway. Accepts native Gemini requests. No budgets in the open build on Kubernetes.'],
+  ['Higress','reserve','CNCF sandbox project with open token limits and balancing, but it wants a service-account key for Vertex and pulls from Alibaba registries.'],
+  ['Apache APISIX','reserve','Open AI plugins, configured per route, with etcd by default.'],
+  ['WSO2 AI Gateway and AISIX','reserve','Apache-2.0 and Kubernetes-ready on paper. Vendor claims only: nobody this research cites has tested them.'],
+  ['Kong AI Gateway','out','Balancing with failover, token limits and semantic cache are all enterprise plugins.'],
+  ['Traefik Hub','out','The AI gateway needs a licence.'],
+  ['Tyk AI Studio','out','Budgets, SSO and RBAC are enterprise features; the community edition is AGPL-3.0.'],
+  ['Gravitee','out','The LLM, MCP and A2A proxies are enterprise-only.'],
+  ['F5 AI Gateway','out','Commercial product. Licence and packaging were not verified.'],
+  ['Envoy Gateway and kgateway','scope','Not separate candidates: Envoy Gateway hands AI traffic to Agent Router, and kgateway retired its own AI gateway in favour of agentgateway.'],
+  ['Kuadrant','scope','A token rate-limit policy for Gateway API gateways. A policy layer only, with no provider translation or failover.'],
+  ['Istio and NGINX Gateway Fabric','scope','They route to self-hosted model Pods. This research found no provider translation or token accounting.'],
+  ['Red Hat OpenShift AI Models-as-a-Service','scope','A subscription product built on Kuadrant and llm-d. Relevant to the later self-hosted tier, not to week one.']]],
+ ['LLM-native proxies',[
+  ['LiteLLM','prove','Only if native Gemini calls must fail over across providers, or a keys-and-budgets UI is needed on day one. Run it hardened, behind an Envoy edge.'],
+  ['Bifrost','reserve','Fast and translates native Gemini, but no shared state across replicas, a seed-stage sponsor and a Critical advisory in 2026. It needs the same security review as LiteLLM.'],
+  ['MLflow AI Gateway','scope','Apache-2.0 with a Gemini pass-through and fallback chains, but HTTP Basic auth, no team hierarchy and tied to the MLflow server. Look again if you adopt MLflow.'],
+  ['Portkey gateway','out','Acquired by Palo Alto Networks. No tagged release of the open gateway since January 2026.'],
+  ['Helicone gateway','out','Maintenance mode since March 2026, relicensed to GPL-3.0, and under its second new owner this year.'],
+  ['TensorZero','out','Archived by its owner on 12 June 2026.'],
+  ['Pydantic AI Gateway','out','Archived in March 2026 and folded into a hosted product.'],
+  ['Langfuse AI Gateway','out','Public beta since November 2026 with OpenAI and Anthropic only: no Vertex and no fallback yet. Re-check in 2027.'],
+  ['TrueFoundry','out','Self-hosting only on the Enterprise tier.'],
+  ['one-api and New API','out','Key-resale tools. One has no native Gemini ingress, the other is AGPL with extra terms.'],
+  ['Plano, vLLM Semantic Router, Olla, Not Diamond','scope','Routing or model-selection helpers with no keys, budgets or roles.']]],
+ ['Google Cloud, managed',[
+  ['Vertex capacity features','use','Global endpoint, Provisioned Throughput, spillover and the priority tier. Google as capacity supplier.'],
+  ['GKE Inference Gateway','use','The right router for self-hosted model Pods later. The API is an open standard.'],
+  ['Model Armor','use','Optional content checks over REST, callable from any gateway.'],
+  ['Apigee','out','Does three of the four jobs, and turns the layer you want portable into proprietary policy bundles.'],
+  ['API Gateway model routing','out',`Preview. Cannot reach a model outside Google's platform or fail over on errors.`],
+  ['Agent Gateway','scope','Governs agent traffic and tools. Revisit in phase 4.']]],
+ ['Hosted routers',[
+  ['OpenRouter','out','Hosted service, owned by Stripe since 10 November 2026. Hugging Face Inference Providers routes through it too.'],
+  ['Cloudflare AI Gateway','out',`Hosted service on Cloudflare's network.`],
+  ['Vercel AI Gateway','out','Hosted service. Team budgets exist, but spend on your own provider keys falls outside them.'],
+  ['Requesty','out','Hosted service; self-hosting is not offered.'],
+  ['Neon AI Gateway','out','Hosted in AWS regions and resells models through Databricks, so it cannot front your own Vertex contract.'],
+  ['Martian and Unify','out','Hosted credit-based routing; one no longer offers a router at all.'],
+  ['Tailscale Aperture, Zuplo','out','Proprietary gateways with a vendor control plane.']]],
+ ['Other clouds and platforms, managed',[
+  ['Azure API Management AI gateway','out','Capable, like Apigee: token limits, priority backends and a self-hosted gateway container. The control plane, policy language and billing are Azure.'],
+  ['Amazon Bedrock AgentCore Gateway','out','Fully managed at AWS, with model fallback since October 2026. A Gemini or Vertex target was not confirmed.'],
+  ['Databricks Unity AI Gateway','out','Proprietary and managed, available on Databricks on Google Cloud.'],
+  ['IBM API Connect AI Gateway','out','Proprietary, a feature of DataPower.'],
+  ['Amazon API Gateway','never','A generic API gateway. No LLM features found.'],
+  ['GitLab AI Gateway and NVIDIA NIM','never','Not general gateways: one is an internal part of GitLab Duo, the other a model-serving container.']]]
+];
+function vField(){
+  const all=FIELD.flatMap(g=>g[1]);const n=k=>all.filter(x=>x[1]===k).length;
+  const count=all.reduce((s,x)=>s+x[0].split(/, | and /).length,0);
+  return `<section class="stack" id="field">
+  <div class="row" style="justify-content:space-between"><h4>The whole field: ${count} products, one verdict each</h4>
+    <div class="row">${Object.entries(FV).map(([k,[c,l]])=>`<span class="pill ${c}">${l} · ${n(k)}</span>`).join('')}</div></div>
+  <div class="field">${FIELD.map(([g,items])=>`<div class="card stack" style="gap:6px"><h3>${g}</h3><ul>${items.map(([nm,k,why])=>
+    `<li><b>${nm}</b><span class="pill ${FV[k][0]}">${FV[k][1]}</span><span class="why">${why}</span></li>`).join('')}</ul></div>`).join('')}</div>
+  <p class="small muted">The hosted routers and the other clouds' gateways fail the lock-in test by construction: each puts a third party, or another cloud's control plane, in the prompt path. No product on this map displaces one of the three candidates; the fact check looked for one. The table above goes deeper on the eleven options that needed a real comparison.</p>
+</section>`}
+/* FIELD-END */
+function vLandscape(){const d=LAND[S.land];const rows=Object.entries(LAND).filter(([k,v])=>S.fam==='all'||v.f===S.fam);return `
+${head('The gateway field in late 2026','The open field consolidated hard this year. What remains splits into two families with opposite strengths.')}
+<div class="vs">
+  <div class="card stack"><h3>Kubernetes-native gateways</h3><p class="small muted">Policy as CRDs on a proxy. No SQL database; Redis for shared limits.</p>
+    <ul class="clean good">${li(['Performance and a GitOps fit','Identity-based access to Vertex without stored keys','Inference-aware routing for self-hosted models'])}</ul>
+    <ul class="clean bad">${li(['Thin on budgets, spend tracking and self-service keys','No admin UI','Tied to Gateway API and proxy versions that GKE may not ship yet'])}</ul></div>
+  <div class="card stack"><h3>LLM-native proxies</h3><p class="small muted">Applications with a database.</p>
+    <ul class="clean good">${li(['Keys, teams, budgets and a UI built in','Translate native Gemini requests to other providers'])}</ul>
+    <ul class="clean bad">${li(['Heavier state: Postgres and Redis on the request path','More supply-chain and upgrade risk'])}</ul></div>
+</div>
+<section class="stack">
+  <div class="row" style="justify-content:space-between"><h4>Eleven options compared. Select a row for detail.</h4>
+    <div class="seg">${[['all','All'],['k8s','Kubernetes-native'],['llm','LLM-native'],['goog','Google'],['saas','Hosted']].map(([k,l])=>`<button data-set="fam" data-v="${k}" aria-pressed="${S.fam===k}">${l}</button>`).join('')}</div></div>
+  <div class="tw"><table><thead><tr><th>Option</th><th>Licence and governance</th><th>Gemini load and non-Google failover</th><th>Team access and token control, open build</th><th>Lock-in</th><th>2026 security record</th><th>Verdict</th></tr></thead><tbody>
+  ${rows.map(([k,v])=>`<tr class="pick ${k===S.land?'on':''}" data-set="land" data-v="${k}" tabindex="0"><td>${v.n}</td><td>${v.lic}</td><td>${v.route}</td><td>${v.team}</td><td>${meter(v.lock[0])}<div class="small">${v.lock[1]}</div></td><td>${v.sec}</td><td><span class="pill ${v.v[0]}">${v.v[1]}</span></td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="card stack" style="gap:12px">
+    <div class="row" style="justify-content:space-between"><h3>${d.n}</h3><div class="row"><span class="pill">${FAM[d.f]}</span><span class="pill ${d.v[0]}">${d.v[1]}</span></div></div>
+    <div class="vs"><div class="stack"><h4>For</h4><ul class="clean good">${li(d.plus)}</ul></div><div class="stack"><h4>Against</h4><ul class="clean bad">${li(d.minus)}</ul></div></div>
+  </div>
+</section>
+${vField()}
+<section class="grid g2">
+  <div class="card stack"><h4>What happened in 2026</h4>
+    <div class="tl">${TL.map(([dt,t,c])=>`<div class="${c}"><i></i><span class="d">${dt}</span><span>${t}</span></div>`).join('')}</div></div>
+  <div class="stack" style="gap:14px">
+    <div class="card stack"><h4>Who accepts a native Gemini request</h4>
+      <div class="tw"><table><thead><tr><th>Gateway</th><th>Accepts <code>generateContent</code></th><th>Can answer it from another provider</th></tr></thead><tbody>
+        <tr><td><b>LiteLLM</b></td><td>${mk('y')}</td><td>${mk('y','Yes, by alias')}</td></tr>
+        <tr><td><b>Bifrost</b></td><td>${mk('y')}</td><td>${mk('p','By model prefix')}</td></tr>
+        <tr><td><b>agentgateway</b></td><td>${mk('y')}</td><td>${mk('n')}</td></tr>
+        <tr><td><b>Agent Router</b></td><td>${mk('n')}</td><td>${mk('p','OpenAI format')}</td></tr>
+      </tbody></table></div>
+      <p class="small muted">Every official Google GenAI SDK accepts a base-URL override, so migration can be a configuration change, but only into a gateway that speaks the format the client sends. LiteLLM documents the cross-provider case as an alias remap and Bifrost as a model-name prefix. Whether either moves an unmodified native request automatically when Gemini fails is an acceptance test.</p></div>
+  </div>
+</section>`}
+
+/* ---------- choose ---------- */
+const WIRE={a:'They use the OpenAI-compatible format, or can switch their failover-eligible calls to it',
+  b:'They keep native Gemini format for most traffic, and only OpenAI-format calls need to fail over',
+  c:'The same unmodified native Gemini calls must be answered by another provider within the first weeks'};
+const PICK={
+  router:{cls:'allow',big:'Agent Router alone',why:'The lowest-regret outcome, though nothing yet shows it is the likely one: five stable API resources, foundation governance, no open-core split and no SQL database on the request path. It carries three preconditions, listed below.',
+    chain:['Workloads','Agent Router on GKE','Vertex · second provider'],
+    accept:['No admin UI: access control means Kubernetes RBAC on the CRDs and review rules in Git','Cost reporting is built from Prometheus and OpenTelemetry','Clients send OpenAI or Anthropic format','An upgrade about every four months to stay on a supported release'],
+    prove:['It runs on the Gateway API version your GKE cluster manages, or you have chosen a way around that','Per-team token limits hold across three replicas under concurrent streaming, using <code>BackendTrafficPolicy</code> and Redis','429 and 503 are added to the retry rules deliberately; the documented example retries only on 500']},
+  agw:{cls:'pause',big:'agentgateway',why:'Covers native Gemini traffic and OpenAI-format failover in one open gateway. You accept an alpha API whose roughly monthly releases break things, and no budgets in the open build on Kubernetes.',
+    chain:['Workloads','agentgateway on GKE','Vertex · second provider'],
+    accept:['Native Gemini requests never leave Gemini backends','Cluster-wide limits need a rate limit service you deploy, and budgets are paid on Kubernetes','<code>v1alpha1</code> resources: four to five breaking changes in each recent minor release'],
+    prove:['With an explicit retry policy, the request that discovers the failure lands on the backup','Limits hold across replicas','One minor-version upgrade and rollback, starting from v1.8.1']},
+  litellm:{cls:'pause',big:'LiteLLM, behind an Envoy edge',why:'The only maintained open option that does this with budgets shared across replicas. It runs contained: pinned by digest to the LTS or current stable line, mirrored, verified at admission and behind the same Envoy Gateway edge. Bifrost is the reserve, and needs the same security review.',
+    chain:['Workloads','Envoy Gateway edge','LiteLLM','Vertex · second provider'],
+    accept:['Postgres and Redis join the critical path','Tokens are counted twice and two retry layers multiply unless one is disabled','Workload JWT auth, SSO and audit logs need the Enterprise licence, and the worst security fixes reach paying customers first'],
+    prove:['It works under an egress allow-list with digest pinning and signature verification','A failure-triggered hop from Gemini to the backup works on an unmodified native request; the documented example is only an alias remap','Every version bump passes a load test against a baseline','Its keys, teams and budgets can be recreated from Git and its spend records exported']}};
+const TESTS9=[['Compatibility','Streaming, tool calls and structured output on the Gemini models in use, plus any grounding, caching, file inputs or Live sessions the inventory finds.'],
+  ['Fault injection','Return 429 and 503 from the primary. Is the failing request retried on the backup? How long does eviction last? What does the client see mid-stream?'],
+  ['Quota accuracy','Per-team token limits and budgets under concurrent streaming across at least three replicas, including client disconnects. Apply it to every candidate.'],
+  ['Identity','A workload token maps to a team, a team to a model allow-list, and revocation takes effect in seconds.'],
+  ['Keyless Vertex access','Workload Identity Federation with no service-account key anywhere.'],
+  ['Load','Projected peak with 500 concurrent streams through the real load balancer, including a stream that runs longer than 30 seconds.'],
+  ['Upgrade','One minor-version upgrade and rollback on your actual GKE version, including the Gateway API CRDs.'],
+  ['Supply chain','Digest pinning, signature verification at admission and an egress allow-list the gateway still works under.'],
+  ['Exit','Reproduce the configuration from Git into an empty namespace and export every usage record.']];
+function vChoose(){const key=(S.wire==='c'||S.ui==='y')?'litellm':S.wire==='b'?'agw':'router';const p=PICK[key];
+  const done=store.get('tests',[]);return `
+${head('Which gateway fits your traffic','Two facts about your first teams select the candidate. Change the answers and watch the recommendation move.')}
+<div class="sim">
+  <div class="stack" style="gap:16px">
+    <div class="stack"><h4>1. How do the first teams call Gemini?</h4>
+      ${Object.entries(WIRE).map(([k,t])=>`<button class="opt" data-set="wire" data-v="${k}" aria-pressed="${S.wire===k}"><span class="r"></span><span>${t}</span></button>`).join('')}</div>
+    <div class="stack"><h4>2. Do you need self-service keys and budgets with a UI on day one?</h4>
+      <p class="small muted">For laptops, notebooks and third-party tools that cannot present a workload identity.</p>
+      ${[['n','No. Git review and Kubernetes RBAC are enough to start'],['y','Yes']].map(([k,t])=>`<button class="opt" data-set="ui" data-v="${k}" aria-pressed="${S.ui===k}"><span class="r"></span><span>${t}</span></button>`).join('')}</div>
+  </div>
+  <div class="stack" style="gap:14px">
+    <div class="verdict ${p.cls}"><span class="small muted">Lead candidate to prove</span><span class="big">${p.big}</span><p>${p.why}</p>
+      <div class="chain">${p.chain.map((c,i)=>`${i?'<span class="a">→</span>':''}<span class="n ${i>0&&i<p.chain.length-1?'hot':''}">${c}</span>`).join('')}</div></div>
+    <div class="vs">
+      <div class="card stack"><h4>What you accept</h4><ul class="clean bad">${li(p.accept)}</ul></div>
+      <div class="card stack"><h4>What to prove first</h4><ul class="clean good">${li(p.prove)}</ul></div>
+    </div>
+    <p class="small muted">Whatever the answer, run the shortlisted candidates side by side for two to three weeks. This is a judgement, not a measurement: no independent comparison of Agent Router and agentgateway on one workload exists.</p>
+  </div>
+</div>
+<section class="card stack" id="pre">
+  <div class="row" style="justify-content:space-between"><h3>Three preconditions the fact check added</h3><span class="pill warn">Check before week 1</span></div>
+  <div class="grid g3">
+    <div class="stack"><h4>1. Gateway API on GKE</h4><p class="small">GKE manages Gateway API v1.5.0 at best (from 1.35.2; v1.4.0 on 1.34), on the Standard channel only, and puts its own copy back if you apply a newer one. The supported Agent Router releases, v1.2 and v1.3, are tested against v1.6.1.</p>
+      <ul class="clean">${li(['Test v1.3 on the v1.5 CRDs and accept "not officially supported"','Or run the gateway on a separate Standard cluster where you own the CRDs','Or lead with a candidate that does not need newer CRDs'])}</ul></div>
+    <div class="stack"><h4>2. Security record</h4><p class="small">Neither Kubernetes-native candidate is advisory-free. Agent Router published 24 advisories in 2026 (5 High), agentgateway 12 (1 High). Neither had a supply-chain compromise.</p>
+      <ul class="clean">${li(['Agent Router: v1.2.1, v1.3.0 or later','agentgateway: v1.8.1 or later','Read each advisory before pinning a version'])}</ul></div>
+    <div class="stack"><h4>3. Quotas that hold</h4><p class="small">Agent Router's newest quota resource, <code>QuotaPolicy</code>, is <code>v1alpha1</code>, needs an extra rate limit service and fails open by default.</p>
+      <ul class="clean">${li(['Use per-team token limits through <code>BackendTrafficPolicy</code> with Redis, the mature path','Decide fail-open or fail-closed on purpose','Limit windows are not calendar months'])}</ul></div>
+  </div>
+  <p class="small muted">Not costed anywhere in this guide: the engineering time to run an open-source gateway. Only Apigee has a price here. Budget an on-call owner, an upgrade about every four months and the operation of Redis before you compare.</p>
+</section>
+<section class="card stack" id="tests">
+  <div class="row" style="justify-content:space-between"><h3>Nine acceptance tests for every candidate</h3><span class="small muted num" id="tcount">${done.length} of 9 done</span></div>
+  <div class="prog"><i id="tbar" style="width:${done.length/9*100}%"></i></div>
+  <p class="small muted">Use the first teams' real request shapes, captured from production. Ticks are saved in this browser only.</p>
+  <div>${TESTS9.map(([t,d],i)=>`<label class="chk" for="t${i}"><input type="checkbox" id="t${i}" data-test="${i}" ${done.includes(i)?'checked':''}><span><b>${i+1}. ${t}.</b> ${d}</span></label>`).join('')}</div>
+</section>
+<div class="callout"><b>Keep the choice reversible.</b> Clients speak a standard API to an alias the platform team owns, identity comes from the platform and not from the gateway, policy lives as reviewed text in Git, and usage records sit in a warehouse you control. Then the proxy is the replaceable part.</div>`}
+
+/* ---------- architecture ---------- */
+const AN={
+ wl:{c:'call',p:1,n:'Workloads on GKE',s:'Projected service-account token',d:'Each workload presents a Kubernetes service-account token with a gateway-specific audience. No keys are issued. The gateway maps namespace and service account to a team and a model allow-list.'},
+ dev:{c:'call',p:1,n:'Laptops and tools',s:'Short-lived, limited keys',d:'Static keys only for callers that cannot run a credential command. Keep them short-lived and limited, as Grab does with exploration keys that expire after a few days.'},
+ agents:{c:'call',p:4,n:'Agents and MCP clients',s:'Per-caller tool allow-lists',d:'Agent traffic is the next policy boundary. Both Agent Router and agentgateway route MCP in the open build, but per-caller tool allow-lists and delegated identity are platform work no product finishes for you.'},
+ t1:{c:'gw',p:1,n:'Identity and team mapping',s:'Who is calling, which models they may use',d:'The tier-one gateway runs as an internal-only service in a dedicated Google Cloud project that is the only holder of model access. It validates the workload token and maps it to a team. Bind the cluster as well as the namespace and service account, or a second cluster can impersonate a team. Behind GKE\'s internal Application Load Balancer, raise the 30-second backend timeout or long streams are cut.'},
+ alias:{c:'gw',p:1,n:'Model aliases',s:'Teams call names the platform owns',d:'Teams call virtual model names. The platform team maps each one to real provider models, so a model can be swapped or retired without a client change.'},
+ limits:{c:'gw',p:1,n:'Token limits and priority',s:'Per team and model, shared across replicas',d:'Limits are counted in tokens with a shared Redis behind the rate-limit service. Fail closed for spend caps and fail open for rate limits, and set that on purpose: Agent Router\'s quota check fails open by default. Redis is now on the request path, so name its owner and test what a slow Redis does. Production ranks above experimentation.'},
+ fb:{c:'gw',p:1,n:'Fallback policy',s:'Capacity errors only, evaluated lists',d:'An ordered, evaluated fallback list per alias. Triggers are 429, 503, connection failure and time-to-first-token timeout. The serving model must be returned in every response.'},
+ onboard:{c:'gw',p:2,n:'Onboarding and model catalogue',s:'A pull request maps a team to a budget',d:'Self-service onboarding is a pull request with policy checks in CI. Every alias gets an owner, an evaluated fallback list and a retirement date.'},
+ mcp:{c:'gw',p:4,n:'MCP and agent routing',s:'Tool access governed per caller',d:'Added when agent workloads arrive. One vendor estimates the MCP proxy is about a tenth of the work; the rest is per-server OAuth, registry, discovery and audit.'},
+ vglobal:{c:'g',p:1,n:'Vertex global endpoint',s:'Most headroom, no residency guarantee',d:'The default Gemini route where residency allows. Reached through Workload Identity Federation with no stored key.'},
+ vreg:{c:'g',p:1,n:'Vertex us / eu endpoint',s:'Separate pools, data stays in geography',d:'Used where residency requires it, and as the next capacity pool on the ladder.'},
+ pt:{c:'g',p:2,n:'Provisioned Throughput',s:'Bought in the gateway project',d:'Buy it once four to eight weeks of real traffic data exist. It is bound to one project, so the gateway project has to own it for teams to share it fairly. An order names a model version, so every model retirement is a new order.'},
+ cv:{c:'g',p:1,n:'Claude on Vertex',s:'Optional interim rung',d:'Survives a Gemini-only failure and keeps one contract. It does not survive a Google control-plane incident or an account problem, so it is never the only backup. It has fixed quotas, and it has an EU endpoint, which Anthropic\'s own API does not.'},
+ p2:{c:'o',p:1,n:'Second provider, direct',s:'The real backup',d:'A direct contract with a non-Google provider, with its own data-processing terms and with rate limits raised before you need them. Its API key is the one static secret in the system, held in Secret Manager; an OpenAI backup can be keyless on Agent Router v1.3.'},
+ open:{c:'o',p:2,n:'Open-model endpoint',s:'Per-token, no idle cost',d:'An OpenAI-compatible endpoint from an inference aggregator adds a third model family by adding one backend. It rehearses the two-tier pattern before any GPU is rented.'},
+ gpu1:{c:'o',p:3,n:'GPU vendor cluster',s:'vLLM, llm-d and an InferencePool',d:'Each vendor cluster runs its own inference-aware gateway and exposes one authenticated OpenAI-schema HTTPS endpoint. The GKE gateway treats it like any other provider.'},
+ gpu2:{c:'o',p:4,n:'Second GPU vendor',s:'Sticky routing per session or tenant',d:'Added for capacity resilience once the first is boring. Tier one cannot see cache state in remote clusters, so keep sessions sticky or run active-passive.'},
+ iam:{c:'r',p:1,n:'Direct path closed',s:'Only the gateway may call Vertex',d:'Close it at the organisation level first: a <code>restrictServiceUsage</code> policy that allows the Vertex and Gemini APIs only in the gateway project, plus an egress deny for the Developer API host. Then audit every principal that can still call the models, including Owner and Editor. Removing one role from team service accounts is not enough. Keep one audited break-glass account.'},
+ obs:{c:'r',p:1,n:'Usage records',s:'Team, model served, tokens, latency',d:'Emit OTLP to a collector with a normalisation layer. Treat gateway cost figures as showback-grade and reconcile monthly against the BigQuery billing export, which needs a closed billing month.'},
+ armor:{c:'r',p:2,n:'Content checks',s:'Model Armor over REST, opt-in',d:'For teams that want a content check. A safety net that produces audit evidence, not a control.'},
+ repo:{c:'r',p:3,n:'Model repository',s:'Signed OCI artifacts, vendor-side cache',d:'System of record in Artifact Registry or Harbor on the Google side, with a replica or pull-through cache at each GPU vendor.'},
+ vec:{c:'r',p:3,n:'Vector store',s:'PostgreSQL and pgvector next to GKE',d:'Retrieval is CPU and memory work and gains nothing from sitting in a GPU vendor\'s cluster. The gateway only serves embeddings behind an alias.'},
+ fleet:{c:'r',p:4,n:'Fleet governance',s:'Policy and batch across clusters',d:'Karmada or attached-cluster management propagate policy, and MultiKueue dispatches batch jobs. None of them routes requests, which is why they come last.'}};
+function node(k){const a=AN[k];return `<button class="node ${a.p>S.phase?'later':''}" data-set="arch" data-v="${k}" aria-pressed="${S.arch===k}"><b>${a.n}</b><small>${a.s}</small><span class="ph">Phase ${a.p}</span></button>`}
+const PHN={1:'First teams on the gateway',2:'A proper AI gateway',3:'Self-hosted models, repository, vectors',4:'AI platform'};
+function vArch(){const a=AN[S.arch];return `
+${head('The target shape: two tiers','One gateway on GKE owns identity, limits and provider choice. Every model, hosted or self-hosted, is just a backend behind it.')}
+<div class="row"><span class="small muted">Show the platform at:</span>
+  <div class="seg">${[1,2,3,4].map(p=>`<button data-set="phase" data-v="${p}" aria-pressed="${S.phase===p}">Phase ${p}</button>`).join('')}</div>
+  <span class="small"><b>${PHN[S.phase]}</b></span></div>
+<div class="arch">
+  <div class="col"><h4>Callers</h4>${['wl','dev','agents'].map(node).join('')}</div>
+  <div class="harrow"></div>
+  <div class="col"><h4>Tier 1: your gateway on GKE</h4><div class="gwbox">${['t1','alias','limits','fb','onboard','mcp'].map(node).join('')}</div></div>
+  <div class="harrow"></div>
+  <div class="col"><h4>Backends</h4>
+    <div class="zone"><span>Google capacity</span>${['vglobal','vreg','pt','cv'].map(node).join('')}</div>
+    <div class="zone out"><span>Outside Google Cloud</span>${['p2','open','gpu1','gpu2'].map(node).join('')}</div></div>
+</div>
+<div class="stack"><h4>Around the request path</h4><div class="rail">${['iam','obs','armor','repo','vec','fleet'].map(node).join('')}</div></div>
+<div class="card stack"><div class="row" style="justify-content:space-between"><h3>${a.n}</h3><span class="pill acc">Arrives in phase ${a.p}</span></div><p>${a.d}</p></div>
+<div class="callout"><b>Why two tiers are forced, not chosen:</b> Google's managed multi-cluster inference routing requires every target to be a GKE cluster in the same VPC. Your GPUs sit outside that boundary, so each GPU cluster needs its own inference gateway and is reached from GKE as an ordinary HTTPS backend.</div>`}
+
+/* ---------- failover ---------- */
+const KIND={chat:['Plain chat with a system instruction',1,''],tool1:['Single-turn tool call',1,''],json:['Structured output with a tested schema',1,''],
+  loop:['Tool loop in flight',0,'Gemini 3 and later require encrypted thought signatures to be returned exactly. A missing signature is a 400 error.'],
+  cache:['Uses cached content',0,'A cached-content handle can only be used with the model it was created for.'],
+  files:['File API or gs:// inputs',0,'File references have no transparent equivalent at another provider.'],
+  ground:['Google Search grounding',0,'Grounding has no transparent equivalent elsewhere.'],
+  live:['Live session',0,'Live sessions hold state on Google\'s side.'],
+  embed:['Embeddings',0,'Vectors from different models are not comparable, so embeddings never fail over.'],
+  resid:['Residency-bound call',0,'Residency-bound calls never leave their region or provider.']};
+const SIG={'429':['429: quota or contention',1],'503':['503: service unavailable',1],conn:['Connection failure',1],ttft:['No first token before the timeout',1],mid:['Stream stalls after the first token',2],'400':['400-class error',0]};
+function vFailover(){const k=KIND[S.kind],s=SIG[S.sig];let cls,big,why,steps;
+  const ladder=['Purchased throughput','Pay-as-you-go spillover','Priority tier','Next Gemini pool'];
+  if(s[1]===0){cls='deny';big='Returned to the caller as itself';why='A 400-class error is the caller\'s problem. Exowatt ran one fallback map and for a week ordinary bad requests came back as successful answers from a different vendor.';steps=ladder.map(x=>[x,'off']).concat([['Backup model','off'],['Error to caller','hot']])}
+  else if(s[1]===2){cls='deny';big='No switch after the first token';why='Once a user-visible stream has begun the gateway does not change models. The client receives an error (a 504 on Agent Router).';steps=ladder.map(x=>[x,'off']).concat([['Backup model','off'],['Error to caller','hot']])}
+  else if(!k[1]){cls='pause';big='Fails closed inside Gemini';why=k[2]+' The request walks the Gemini ladder and then returns an error.';steps=ladder.map(x=>[x,'hot']).concat([['Backup model','off'],['Error to caller','']])}
+  else if(!S.evald){cls='pause';big='Stays inside Gemini for now';why='This kind of request can move, but the alias has no evaluated fallback yet. A request moves to another model family only after the owning team has run its evaluation set against that specific model.';steps=ladder.map(x=>[x,'hot']).concat([['Backup model','off'],['Error to caller','']])}
+  else{cls='allow';big='Answered by the backup model';why='A capacity signal on a portable request with an evaluated fallback. The request walks the Gemini ladder, then moves to the next pre-validated model. The response names the model that served it.';steps=ladder.map(x=>[x,'hot']).concat([['Backup model','hot']])}
+  return `
+${head('When a request may switch models','Failover is a product decision written as configuration. Pick a request and a failure and see what the policy does.')}
+<div class="sim">
+  <div class="card stack" style="gap:14px">
+    <label class="f" for="fk">Request<select id="fk" data-sel="kind">${Object.entries(KIND).map(([id,v])=>`<option value="${id}" ${id===S.kind?'selected':''}>${v[0]}</option>`).join('')}</select></label>
+    <label class="f" for="fs">What went wrong<select id="fs" data-sel="sig">${Object.entries(SIG).map(([id,v])=>`<option value="${id}" ${id===S.sig?'selected':''}>${v[0]}</option>`).join('')}</select></label>
+    <label class="tog" for="fe"><input type="checkbox" id="fe" data-evald ${S.evald?'checked':''}>This alias has an evaluated fallback</label>
+  </div>
+  <div class="stack" style="gap:14px">
+    <div class="verdict ${cls}"><span class="big">${big}</span><p>${why}</p></div>
+    <div class="chain">${steps.map((x,i)=>`${i?'<span class="a">→</span>':''}<span class="n ${x[1]}">${x[0]}</span>`).join('')}</div>
+  </div>
+</div>
+<section class="vs">
+  <div class="card strong stack"><h4>Can move to another model family</h4><ul class="clean good">${li(Object.values(KIND).filter(v=>v[1]).map(v=>v[0]))}</ul>
+    <p class="small muted">These are also the calls that are easy to express in a provider-neutral format.</p></div>
+  <div class="card weak stack"><h4>Stays inside Gemini</h4><ul class="clean bad">${li(Object.values(KIND).filter(v=>!v[1]).map(v=>v[0]))}</ul>
+    <p class="small muted">Anything that holds state on Google's side. This list is an inventory of your dependence on Gemini-only features.</p></div>
+</section>
+<section class="grid g3">
+  <div class="card stack"><h4>Triggers</h4><ul class="clean">${li(['Only capacity and availability signals: 429, 503, connection failure, first-token timeout','Split fallback rules by failure reason. After its incident Exowatt keeps capacity fallbacks inside one vendor, so a cross-family hop is exactly what the evaluation gate has to justify','Return and log the serving model on every request: misconfiguration fails in the direction of apparent success'])}</ul></div>
+  <div class="card stack"><h4>Health tracking</h4><ul class="clean">${li(['Key the breaker on provider plus model, not provider alone','One vendor\'s illustrative settings, to tune: 60-second window, trip above 25% errors with at least 20 samples, open for 30 seconds','Ramp a recovered target back gradually so marking one provider unhealthy does not overload the next'])}</ul></div>
+  <div class="card stack"><h4>Quality traps</h4><ul class="clean">${li(['Rewrite sampling parameters per target: from Gemini 3.6 on, temperature, top_p and top_k are deprecated and ignored, and Google has announced they will return a 400. Strip them toward Gemini and set them explicitly toward the backup','Context-window fallbacks send exactly your largest prompts to the other provider, so the backup needs the same contractual footing','Rehearse: inject 429 and 503 in staging, then briefly in production for one alias, and repeat every quarter'])}</ul></div>
+</section>`}
+
+/* ---------- self-hosted ---------- */
+const DELIV={ep:['An OpenAI-compatible endpoint','Nothing to deploy. It is just another backend with an API key.',['Add one backend to the gateway','Agree data-handling terms','DoorDash serves its own open-weights models this way, on a managed GPU cloud behind its gateway'],1],
+  k8s:['Managed Kubernetes at a capacity seller','You deploy the serving stack and expose one endpoint per cluster.',['vLLM behind llm-d and an InferencePool','One authenticated HTTPS endpoint per cluster','Autoscaling on router metrics, model cache on the vendor side'],2],
+  vm:['Bare VMs from a marketplace','You also bring Kubernetes, networking and storage.',['Everything in the managed Kubernetes case','Your own Kubernetes, network and storage','Machines may be exposed directly to the internet (reported, not verified)','Up to 10 minutes for a VM to boot'],3]};
+function vSelf(){const d=DELIV[S.deliv];return `
+${head('Self-hosted models on your external GPUs','A self-hosted model is one more backend behind the same gateway. The form your GPU provider delivers capacity in decides almost all of the work.')}
+<section class="stack">
+  <h4>In what form does your provider deliver capacity?</h4>
+  <div class="grid g3">${Object.entries(DELIV).map(([k,v])=>`<button class="jump" data-set="deliv" data-v="${k}" aria-pressed="${S.deliv===k}" style="${S.deliv===k?'border-color:var(--accent);background:var(--accent-soft)':''}"><b>${v[0]}</b><span>${v[1]}</span></button>`).join('')}</div>
+  <div class="card stack"><div class="row" style="justify-content:space-between"><h3>What you run</h3><span class="pill ${d[3]===1?'good':d[3]===2?'warn':'bad'}">Effort: ${['','lowest','medium','highest'][d[3]]}</span></div><ul class="clean">${li(d[2])}</ul>
+    <p class="small muted">A broker resells different underlying clouds, so security and network properties differ per placement. Restrict the allowed providers if you need uniform guarantees.</p></div>
+</section>
+<section class="grid g2">
+  <div class="card stack" id="cold">
+    <h4>Seconds before a model can answer</h4>
+    <div class="bars num">
+      <div class="barrow"><span>Tuned 64 GiB model, later pod to first launch</span><div class="track"><i class="rng" style="margin-left:${16/600*100}%;width:${(65-16)/600*100}%"></i></div><span>16 to 65 s</span></div>
+      <div class="barrow"><span>60 to 200 GiB, default loader settings</span><div class="track"><i class="rng" style="margin-left:${80/600*100}%;width:${(460-80)/600*100}%"></i></div><span>80 to 460 s</span></div>
+      <div class="barrow"><span>Marketplace VM boot, before loading</span><div class="track"><i class="alt" style="width:100%"></i></div><span>up to 600 s</span></div>
+    </div>
+    <p class="small muted">Scale: 0 to 600 seconds. Load times measured by AWS on its own hardware with storage in the same region; expect worse when weights cross clouds, and measure it per vendor. Cold capacity is a remedy for prolonged outages and never a per-request failover target.</p>
+  </div>
+  <div class="card stack" id="standby">
+    <h4>What a standby costs</h4>
+    <div class="grid g2">
+      <div class="fact"><b class="num">$2,200 to $3,200</b><span>per month for one always-on H100, at $3.04 to $4.39 an hour on two November 2026 price indices, before staff. Use your broker's quote.</span></div>
+      <div class="fact"><b class="num">11% or never</b><span>break-even utilisation depends on the GPU price. A vendor benchmark gets 11% for a 27B model on a $1.40 spot H100; at $4.39 that is about 35%, and a sparse 30B model never breaks even.</span></div>
+    </div>
+    <div class="bars num">
+      <div class="barrow"><span>5 GPUs plus API overflow</span><div class="track"><i style="width:${14054/20075*100}%"></i></div><span>$14,054</span></div>
+      <div class="barrow"><span>11 GPUs sized for peak</span><div class="track"><i class="alt" style="width:100%"></i></div><span>$20,075</span></div>
+    </div>
+    <p class="small muted">Monthly cost in one modelled analysis at $2.50 an hour with synthetic traffic, a different price base from the standby figure above. The rule: own the base, rent the peak. The cheapest backup is a per-token open-model endpoint; owning capacity pays once there is a steady base load.</p>
+  </div>
+</section>
+<section class="grid g2">
+  <div class="card stack" id="conn"><h4>Connecting GKE to the GPU cluster, in rising order of effort</h4>
+    <div class="rungs">
+      <div class="rung"><div class="n">1</div><div><b>Public HTTPS with mutual TLS</b><p class="small muted">Plus an IP allow-list.</p></div></div><div class="arrow"></div>
+      <div class="rung"><div class="n">2</div><div><b>An overlay network</b><p class="small muted">Tailscale, NetBird or plain WireGuard, so the GPU cluster exposes nothing publicly.</p></div></div><div class="arrow"></div>
+      <div class="rung"><div class="n">3</div><div><b>Partner Interconnect</b><p class="small muted">Only at steady high volume, and only to sellers that support it. Google's Partner Cross-Cloud Interconnect is reaching GPU clouds (CoreWeave and a Lumen variant, both in preview).</p></div></div>
+    </div>
+    <p class="small muted">Inference traffic is kilobytes. The transfer that costs money is model weights: about $24 for an uncached 200 GiB pull out of Google, on one secondary source's prices.</p></div>
+  <div class="card stack" id="pitfalls"><h4>Four pitfalls at the boundary</h4>
+    <ul class="clean bad">${li(['The remote router queues requests under saturation, so error-driven fallback may never fire. Set explicit timeouts.','The GKE gateway cannot see cache state in remote clusters. Keep traffic sticky per session or tenant.','Model names must be mapped at tier one, because the remote cluster expects its own served name.','Open-weight models that fit one GPU list 256K to 262K tokens of native context. Open models with 1M context need a multi-GPU server, and none covers the audio and video inputs Gemini takes.'])}</ul></div>
+</section>
+<section class="grid g2">
+  <div class="card stack" id="intake"><h4>Model intake gate, before a production GPU</h4>
+    <div class="chain">${['safetensors only','Remote code off','Revision pinned by commit','Scan','Licence recorded','Sign on promotion','Verify at admission'].map((x,i)=>`${i?'<span class="a">→</span>':''}<span class="n">${x}</span>`).join('')}</div>
+    <p class="small muted">Package weights as signed OCI artifacts in Artifact Registry or Harbor, with a replica or cache at each vendor. Kubernetes image volumes (stable in v1.36, containerd 2.1 or later) are the delivery path that one 2026 paper finds both node-cached and verifiable at admission, given custom verifier configuration. An image pull writes the weights to disk twice, so size node disks at more than twice the artifact.</p></div>
+  <div class="card stack" id="vectors"><h4>Vector layer, by lock-in</h4>
+    <div class="tw"><table><tbody>
+      <tr><td><b>PostgreSQL with pgvector</b></td><td><span class="pill good">Start here</span></td></tr>
+      <tr><td><b>Qdrant or Milvus</b></td><td><span class="pill acc">Open dedicated engines</span></td></tr>
+      <tr><td><b>AlloyDB with ScaNN</b></td><td><span class="pill warn">At scale, on Google's own claims</span></td></tr>
+      <tr><td><b>Agent Retrieval (formerly Vector Search 2.0)</b></td><td><span class="pill bad">Most proprietary</span></td></tr>
+    </tbody></table></div>
+    <p class="small muted">Keep the store in or next to GKE. The gateway only serves embeddings behind an alias, with one embedding model per index.</p></div>
+</section>`}
+
+/* ---------- roadmap ---------- */
+const RP={
+ p1:['Phase 1','First teams on the gateway','Weeks 1 to 10','Starts now','p1',
+   ['Internal endpoint and the Gemini capacity ladder','One evaluated non-Google fallback','Workload identity and per-team token limits','Usage records, and the direct path closed by organisation policy'],
+   `Two named services send all their model traffic through the gateway for 14 days. One production fault-injection drill passes on one alias. Nobody outside the gateway project can call the models directly, with exceptions listed and dated. Gateway token counts are within an agreed tolerance, for example 2%, of the first full month's billing export.`],
+ p2:['Phase 2','A proper AI gateway','Months 3 to 6','The third to fifth team asks to onboard','p2',
+   ['Onboarding by pull request','Model catalogue and alias ownership','Evaluation gate for fallbacks','Provisioned Throughput and traffic classes','First open-model endpoint as a backend','Optional Model Armor checks','A load test on every gateway upgrade'],
+   'A team onboards with no platform work beyond review. Every alias has an owner, an evaluated fallback list and an opt-out flag.'],
+ p3:['Phase 3','Self-hosted models, repository, vectors','Months 6 to 11',`A steady base load above break-even at your broker's price, or a data-control requirement with a named owner`,'p3',
+   ['One GPU-vendor cluster with vLLM, llm-d and an InferencePool as a second tier, or a managed GPU cloud that hosts the model for you','Signed OCI model artifacts with a vendor-side cache','Embeddings and a vector store next to GKE'],
+   'A self-hosted model serves production traffic behind an alias with the same identity, limits and telemetry as Gemini.'],
+ p4:['Phase 4','AI platform','Month 11 onward','Agent workloads or a second GPU vendor','p4',
+   ['A second GPU vendor with sticky routing','Fleet governance and batch placement','MCP and agent gateway with delegated identity','Compliance evidence'],
+   'The same policy bundle and audit queries run on every cluster, and tool access is governed per caller.']};
+const WEEKS=[['Weeks 0 to 2','Find out what the teams call, pass gate zero, fix the guard rails',['<b>Gate zero:</b> read the Gateway API bundle version your GKE cluster manages and choose the way around the v1.6 conflict','Inventory: Vertex or Developer API, wire format, model IDs, Gemini-only features, peak tokens per minute','Create a dedicated gateway project and request the organisation policies now: they need an organisation admin','Start the second-provider contract and data-processing terms','Supply-chain baseline: digest pinning, mirror, a named signature verifier, egress allow-list','Write the logging policy down and book a data-protection review']],
+  ['Weeks 2 to 5','Build the route, the identity path and the limits',['Internal-only gateway beside the existing GKE Gateway, with stream timeouts raised above the 30-second load-balancer default','Backends, virtual model names, retries on 429 and 503, ordered fallback','Keyless identity on both hops, bound to cluster, namespace and service account','Token limits per team with a shared Redis that has a named owner','Run the candidates side by side against the nine tests']],
+  ['Weeks 5 to 10','Migrate, close the bypass and rehearse failure',['Migration is a base-URL swap plus an identity change, unless the inventory finds Gemini-only features','Verify adoption at the gateway, never from client config','Close the direct path: organisation policy, an egress deny for the Developer API, then the IAM audit','Showback, reconciled against the first closed billing month','Rehearse a failover in staging, then briefly in production, and repeat it every quarter']]];
+function vRoadmap(){const r=RP[S.rphase];const col='grid-template-columns:repeat(12,minmax(0,1fr))';return `
+${head('Eight to ten weeks, then three more phases','Each phase starts on its trigger, not on its date. The timings are our estimates: no published account gives a week count.')}
+<section class="card stack">
+  <h4>Twelve months at a glance. Select a phase.</h4>
+  <div class="tw" style="border:0"><div class="gantt">
+    <div class="hd" style="${col}">${Array.from({length:12},(_,i)=>`<span>M${i+1}</span>`).join('')}</div>
+    <div class="ln" style="${col};background-size:calc(100%/12) 100%"><button class="bar" style="grid-column:1/4;margin-right:22%;overflow:visible" data-set="rphase" data-v="p1" aria-pressed="${S.rphase==='p1'}">1 · First teams</button></div>
+    <div class="ln" style="${col};background-size:calc(100%/12) 100%"><button class="bar p2" style="grid-column:3/7" data-set="rphase" data-v="p2" aria-pressed="${S.rphase==='p2'}">2 · A proper AI gateway</button></div>
+    <div class="ln" style="${col};background-size:calc(100%/12) 100%"><button class="bar p3" style="grid-column:6/12" data-set="rphase" data-v="p3" aria-pressed="${S.rphase==='p3'}">3 · Self-hosted models, repository, vectors</button></div>
+    <div class="ln" style="${col};background-size:calc(100%/12) 100%"><button class="bar p4" style="grid-column:11/13" data-set="rphase" data-v="p4" aria-pressed="${S.rphase==='p4'}">4 · AI platform →</button></div>
+  </div></div>
+  <div class="grid g3" style="margin-top:6px">
+    <div class="stack"><h4>${r[0]}: ${r[2]}</h4><h3>${r[1]}</h3><p class="small"><b>Trigger:</b> ${r[3]}</p></div>
+    <div class="stack"><h4>What is added</h4><ul class="clean">${li(r[5])}</ul></div>
+    <div class="stack"><h4>Done when</h4><p>${r[6]}</p></div>
+  </div>
+</section>
+<section class="stack">
+  <h4>The first eight to ten weeks in detail</h4>
+  <p class="small muted">About six weeks of build work, stretched to eight to ten on the calendar by four things outside the platform team: a GKE version the gateway supports, organisation-admin time for a project and policies, a signed contract with the second provider, and an evaluation set from each product team. A December start also crosses a year-end change freeze and the 1 January price change for Gemini 3.8 Flash.</p>
+  <div class="grid g3">${WEEKS.map(([w,t,l],i)=>`<div class="card stack"><span class="pill ${['det','human','acc'][i]}" style="align-self:flex-start">${w}</span><h3>${t}</h3><ul class="clean">${li(l)}</ul></div>`).join('')}</div>
+</section>
+<section class="grid g2">
+  <div class="card stack"><h4>Deliberately deferred</h4><ul class="clean bad">${li(['Semantic caching','Prompt management','Inline content guardrails beyond basic data-loss checks','Retrieval services','Anything agentic'])}</ul>
+    <p class="small muted">This matches the build-first and defer lists that published adopters converge on.</p></div>
+  <div class="card stack"><h4>Lessons other teams paid for</h4><ul class="clean">${li(['<b>DoorDash</b> started with one shared key and was forced into per-team workspaces when finance asked who was using what','<b>Wealthsimple</b> ran a voluntary gateway with no hard block and still saw about 20% of traffic go direct; nudges did not work','<b>Zalando</b>, running a proxy for about 2,000 engineers, found generic User-Agent strings made attribution hard and that blocking direct access is the only effective measure','<b>Exowatt</b> ran one fallback map, and for a week ordinary bad requests came back as successful answers from another vendor'])}</ul></div>
+</section>`}
+
+/* ---------- questions ---------- */
+const QS=[['Do the teams call Vertex or the Developer API, in which wire format, with which model IDs, and using which Gemini-only features?','Whether Agent Router alone suffices, whether native Gemini format must be preserved, which calls can never fail over, and whether a team is on a retired or rerouted model'],
+ [`What are peak tokens per minute, the streaming share, current 429 rates and the organisation's spend tier?`,'Whether Provisioned Throughput is needed in phase 1 or phase 2, and how limits are sized'],
+ ['In which country do the teams operate, may prompts leave Google, and under which residency and contractual terms?',`Whether the backup is a direct second provider, Claude on Vertex as an interim rung, or an open model on your own GPUs. Anthropic's own API processes globally or in the US only; Claude on Vertex has an EU endpoint; the <code>eu</code> multi-region excludes the UK and Switzerland`],
+ ['What does "a completely different model" mean to the stakeholders, and who owns the evaluation that approves each fallback?','The fallback list per alias and how fast failover can be enabled'],
+ ['Where do callers run, and which of them cannot present a workload identity?','The size of the static-key path and whether a local credential proxy is needed'],
+ ['Showback or chargeback, hard or soft caps, and which workloads are production priority?','Limit policy, fail-closed behaviour and when billing reconciliation starts'],
+ ['In what form does the GPU provider deliver capacity, at which underlying vendors, on reserved or on-demand terms, with which Kubernetes and containerd versions, and under what data terms?','Almost all of phase 3: the serving stack, the network option, image-volume delivery and standby economics'],
+ ['What exactly exists on GKE today: version and channel, the Gateway API bundle version it manages, Autopilot or Standard, a mesh, GitOps and secrets tooling?','Whether Agent Router is supported on your cluster at all, the install path, the identity mechanism and how policy is reviewed'],
+ ['How many engineers own the gateway, is there an on-call rotation, and is a commercial licence for SSO and audit acceptable?','Whether a database-backed proxy is operable at all, who upgrades the gateway every four months, and the phase 2 licence decision'],
+ ['What may be logged, for how long, and who may read prompt bodies?','Telemetry design, the opt-in model for payload capture and the data-protection review'],
+ ['When do agent and MCP workloads arrive?','Whether MCP routing is a tie-breaker in the proof of concept or a phase 4 concern']];
+function vQuestions(){const ans=store.get('answers',{});return `
+${head('Questions only your team can answer','Each one changes a design decision. Most can be answered in the first week. Notes are saved in this browser only.')}
+<div class="row"><button class="btn" id="copyq" type="button">Copy questions and answers</button><span class="small muted">Paste them back into the project thread to sharpen the recommendation.</span></div>
+<section class="card">${QS.map(([q,d],i)=>`<div class="qa"><div class="stack"><span class="qn">Q${i+1}</span><b>${q}</b><p class="small muted"><b>Decides:</b> ${d}</p></div>
+  <div><label class="f" for="a${i}">Your answer<textarea id="a${i}" data-ans="${i}" placeholder="Not answered yet">${(ans[i]||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</textarea></label></div></div>`).join('')}</section>
+<div class="callout warn"><b>What neither the research nor the fact check could establish:</b> a total cost of ownership for any open-source option (only Apigee is priced); whether a newer GKE release officially manages Gateway API v1.6; whether either Kubernetes-native gateway sends a retried request to the backup; how Vertex, as opposed to the Developer API, treats the deprecated sampling parameters; and any measured quality difference between Gemini and a specific fallback model on your workloads. Say these aloud as open when you present. The last one can only come from your own tests.</div>`}
+
+/* ---------- shell ---------- */
+const VIEWS={overview:vOverview,google:vGoogle,capacity:vCapacity,landscape:vLandscape,choose:vChoose,architecture:vArch,failover:vFailover,selfhosted:vSelf,roadmap:vRoadmap,questions:vQuestions};
+let TAB='overview';
+$('#tabs').innerHTML=ORDER.map(([id,l])=>`<button class="tab" role="tab" data-tab="${id}" aria-selected="false">${l}</button>`).join('');
+function render(keep){const y=window.scrollY;$('#view').innerHTML=VIEWS[TAB]();$$('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===TAB));if(keep)window.scrollTo(0,y)}
+function go(id,fromHash){if(!VIEWS[id])id='overview';TAB=id;render(false);window.scrollTo(0,0);
+  const t=$(`.tab[data-tab="${id}"]`);if(t&&t.scrollIntoView)t.scrollIntoView({block:'nearest',inline:'center'});
+  if(!fromHash){try{history.replaceState(null,'','#'+id)}catch(e){}}store.set('tab',id)}
+document.addEventListener('click',e=>{
+  const tab=e.target.closest('[data-tab]');if(tab){go(tab.dataset.tab);return}
+  const j=e.target.closest('[data-go]');if(j){go(j.dataset.go);return}
+  const s=e.target.closest('[data-set]');if(s){const k=s.dataset.set;S[k]=k==='phase'?+s.dataset.v:s.dataset.v;render(true);return}
+  if(e.target.closest('#copyq')){const a=store.get('answers',{});copyText(QS.map(([q],i)=>`Q${i+1}. ${q}\nA: ${a[i]||'(not answered)'}`).join('\n\n'));return}
+  if(e.target.closest('#themebtn')){const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';store.set('theme',r.dataset.theme)}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr.pick')){e.preventDefault();S.land=e.target.dataset.v;render(true)}});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.sel){S[t.dataset.sel]=t.value;render(true);const el=document.getElementById(t.id);if(el)el.focus();return}
+  if(t.hasAttribute('data-evald')){S.evald=t.checked;render(true);const el=$('#fe');if(el)el.focus();return}
+  if(t.dataset.test!==undefined){let d=store.get('tests',[]);const i=+t.dataset.test;d=t.checked?[...new Set([...d,i])]:d.filter(x=>x!==i);store.set('tests',d);
+    const n=$$('[data-test]').filter(x=>x.checked).length;$('#tcount').textContent=n+' of 9 done';$('#tbar').style.width=(n/9*100)+'%'}
+});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.ans!==undefined){const a=store.get('answers',{});a[t.dataset.ans]=t.value;store.set('answers',a)}});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1),true));
+const th=store.get('theme',null);if(th)document.documentElement.dataset.theme=th;
+go(location.hash.slice(1)||'overview',true);
+</script>
+<script id="tour-data" type="application/json">{"chapters": [{"id": "welcome", "title": "Welcome", "audio": "audio/01-welcome.mp3", "duration": 69.642, "cues": [{"at": 0, "do": {"tab": "overview", "scroll": "top"}}, {"at": 54.85, "do": {"spot": ".hero h1"}}], "caps": [{"at": 0, "end": 0.88, "text": "Welcome."}, {"at": 0.9, "end": 12.88, "text": "This is a guided tour of the AI Gateway Field Guide: the visual version of the research into how your MLOps team can put an AI gateway in front of the models your product teams already use."}, {"at": 12.86, "end": 14.72, "text": "The brief was specific."}, {"at": 14.7, "end": 17.36, "text": "The product teams call Gemini today."}, {"at": 17.34, "end": 22.56, "text": "They want their load spread behind a gateway, and a completely different model as a backup."}, {"at": 22.54, "end": 25.2, "text": "You run on Google Cloud and GKE."}, {"at": 25.18, "end": 29.12, "text": "Your GPUs come from a third-party provider, not from Google."}, {"at": 29.1, "end": 33.44, "text": "And this layer must not tie you to a proprietary managed service."}, {"at": 33.42, "end": 35.12, "text": "One thing before we start."}, {"at": 35.22, "end": 42.96, "text": "Five independent and deliberately sceptical reviewers fact-checked this research, and their corrections are built into everything you'll see."}, {"at": 42.94, "end": 45.6, "text": "Where the evidence is thin, I'll say so."}, {"at": 45.54, "end": 49.84, "text": "I'll walk through the guide tab by tab, and the page will move along with me."}, {"at": 49.9, "end": 54.96, "text": "Pause whenever you like, jump between chapters, or close the tour and explore on your own."}, {"at": 54.9, "end": 57.32, "text": "The whole conclusion fits in one line."}, {"at": 57.42, "end": 60.04, "text": "Own the gateway, rent the capacity."}, {"at": 60.14, "end": 69.68, "text": "You run an open-source gateway on your own GKE clusters, and you treat Google, and every other model provider, as a supplier of capacity behind it."}]}, {"id": "verdict", "title": "The verdict on one screen", "audio": "audio/02-verdict.mp3", "duration": 139.546, "cues": [{"at": 0, "do": {"tab": "overview", "spot": "table.score"}}, {"at": 51.77, "do": {"spot": ".hero .quote"}}, {"at": 82.09, "do": {"spot": ".grid.g3"}}, {"at": 119.13, "do": {"spot": ".callout.warn"}}], "caps": [{"at": 0, "end": 2.08, "text": "Start with the scorecard on the right."}, {"at": 2.22, "end": 4.64, "text": "Your request contains four tests."}, {"at": 4.78, "end": 6.32, "text": "Spread Gemini load."}, {"at": 6.46, "end": 9.04, "text": "Fail over to a model that is not Google's."}, {"at": 9.34, "end": 12.48, "text": "Give each team its own access and token limits."}, {"at": 12.54, "end": 15.12, "text": "And avoid proprietary lock-in."}, {"at": 15.58, "end": 17.6, "text": "Each row is one way to get there."}, {"at": 18.06, "end": 23.52, "text": "Apigee passes the first three, and fails the fourth harder than anything else on the list."}, {"at": 24.06, "end": 30.16, "text": "API Gateway's model routing is still a preview, and it only reaches models on Google's own platform."}, {"at": 30.62, "end": 35.6, "text": "GKE Inference Gateway routes to self-hosted model pods, not to Gemini."}, {"at": 36.06, "end": 40.4, "text": "Vertex's own capacity features spread load, and do nothing else."}, {"at": 40.62, "end": 46.24, "text": "Only the last row passes all four: an open-source gateway that you run yourself."}, {"at": 46.38, "end": 47.52, "text": "On paper, that is."}, {"at": 47.82, "end": 51.56, "text": "Confirming it on your own cluster is what the proof of concept is for."}, {"at": 51.82, "end": 57.48, "text": "The second point is on the left, and it's the one to remember when someone proposes a cheaper backup."}, {"at": 57.66, "end": 71.12, "text": "On the twenty-seventh of February this year, Gemini returned elevated errors for almost two hours, on the global endpoint and in the American regions, and customers who had bought reserved capacity were hit along with everyone else."}, {"at": 71.34, "end": 76.72, "text": "Europe was not on the list, so another Gemini region can be a cheap first backup."}, {"at": 76.66, "end": 81.84, "text": "But for a fault in the platform itself, you want one backup that is not Google's."}, {"at": 82.14, "end": 84.48, "text": "Three points summarise the design."}, {"at": 84.54, "end": 95.68, "text": "First, capacity: on Vertex, pay-as-you-go baselines belong to the whole organisation, so spreading traffic across projects adds isolation, but no extra capacity."}, {"at": 95.66, "end": 99.76, "text": "That is our reading of the documentation, so confirm it with Google."}, {"at": 99.74, "end": 108.52, "text": "Second, three candidates: Agent Router, agentgateway and a hardened LiteLLM, run side by side for two to three weeks."}, {"at": 108.7, "end": 118.64, "text": "And third, two tiers: one gateway on GKE that owns identity and quota, and later, one inference gateway in each external GPU cluster."}, {"at": 119.18, "end": 125.12, "text": "Below that is the fact-check note, and then the one question that decides more than any product comparison."}, {"at": 125.58, "end": 129.76, "text": "Do your first teams call Vertex, or the Gemini Developer API?"}, {"at": 129.9, "end": 133.76, "text": "And do they send native Gemini requests, or the OpenAI format?"}, {"at": 134.22, "end": 135.76, "text": "Nobody has that answer yet."}, {"at": 136.06, "end": 139.6, "text": "Keep it in mind, because it comes back in almost every tab."}]}, {"id": "google", "title": "What Google offers", "audio": "audio/03-google.mp3", "duration": 117.002, "cues": [{"at": 0, "do": {"tab": "google", "set": {"google": "apigee"}, "scroll": "top"}}, {"at": 20.73, "do": {"set": {"google": "apigee"}, "spot": ".fn-layout .card .vs"}}, {"at": 43.85, "do": {"set": {"google": "apigw"}, "spot": ".fn-layout > .card"}}, {"at": 56.33, "do": {"set": {"google": "gkeig"}, "spot": ".fn-layout > .card"}}, {"at": 72.41, "do": {"set": {"google": "capacity"}, "spot": ".fn-layout > .card"}}, {"at": 93.09, "do": {"set": {"google": "agentgw"}, "spot": ".callout"}}], "caps": [{"at": 0, "end": 3.36, "text": "You asked for Google's options first, so here they are."}, {"at": 3.82, "end": 12.28, "text": "Five products, plus Vertex's own capacity features, come up when you ask Google for an AI gateway, and they solve different problems."}, {"at": 12.46, "end": 14.48, "text": "Apigee is the complete one."}, {"at": 14.42, "end": 20.8, "text": "It has a token quota policy, it can route to models outside Google, and it offers semantic caching."}, {"at": 20.78, "end": 23.12, "text": "The cost is in the right-hand box."}, {"at": 23.14, "end": 32.96, "text": "Your routing and fallback logic ends up inside Apigee policy bundles that run nowhere else, and you pay a fixed monthly fee per region before the first call."}, {"at": 32.94, "end": 37.28, "text": "For the layer you want to keep portable, that is exactly the wrong trade."}, {"at": 37.3, "end": 43.44, "text": "So Apigee is ruled out as the foundation, unless the rest of your organisation already standardises on it."}, {"at": 43.9, "end": 47.04, "text": "API Gateway model routing is the light option."}, {"at": 46.98, "end": 48.72, "text": "There is nothing to operate."}, {"at": 48.74, "end": 56.16, "text": "But it's a preview, it only reaches models hosted on Google's platform, and it cannot fail over when a model returns errors."}, {"at": 56.38, "end": 62.04, "text": "GKE Inference Gateway is built on an open Kubernetes standard, and it costs nothing extra."}, {"at": 62.14, "end": 64.8, "text": "It is also the wrong layer for today's problem."}, {"at": 65.02, "end": 69.6, "text": "It picks the best pod for a self-hosted model, by cache state and queue depth."}, {"at": 69.74, "end": 72.24, "text": "Keep it for the day you serve your own models."}, {"at": 72.46, "end": 81.6, "text": "The Vertex capacity features are the part of Google you should use to the full: the global endpoint, Provisioned Throughput, spillover and the priority tier."}, {"at": 81.54, "end": 83.92, "text": "They are capacity, not governance."}, {"at": 83.9, "end": 86.0, "text": "They know nothing about your teams."}, {"at": 86.06, "end": 93.2, "text": "And one correction from the fact check: reserved capacity is dedicated, but it is not immune to faults in the platform."}, {"at": 93.14, "end": 94.96, "text": "The last two are neighbours."}, {"at": 94.94, "end": 99.36, "text": "Model Armor screens prompts and responses, and any gateway can call it."}, {"at": 99.42, "end": 104.56, "text": "Agent Gateway governs agent traffic and tools, which makes it a topic for a later phase."}, {"at": 104.54, "end": 106.88, "text": "The posture that follows is at the bottom."}, {"at": 106.86, "end": 110.32, "text": "Use Google for commodity infrastructure and for capacity."}, {"at": 110.3, "end": 117.04, "text": "Keep the decision logic, who may call what, how much, and where it fails over to, in software you can move."}]}, {"id": "capacity", "title": "How Gemini capacity works", "audio": "audio/04-capacity.mp3", "duration": 161.306, "cues": [{"at": 0, "do": {"tab": "capacity", "scroll": "top"}}, {"at": 13.29, "do": {"spot": ".rungs"}}, {"at": 57.05, "do": {"spot": ".grid.g2 > .stack:nth-child(2)", "block": "start"}}, {"at": 84.09, "do": {"spot": ".grid.g2 .callout"}}, {"at": 100.97, "do": {"spot": "table.surv"}}, {"at": 143.93, "do": {"spot": ".bars"}}], "caps": [{"at": 0, "end": 3.8, "text": "Now the first of your two drivers: distributing load."}, {"at": 3.98, "end": 9.76, "text": "The surprise is that inside Gemini there is very little to balance in the classical sense."}, {"at": 9.74, "end": 13.36, "text": "Load distribution is a choice of endpoint and tier."}, {"at": 13.34, "end": 15.84, "text": "This is the ladder a request walks."}, {"at": 15.86, "end": 20.48, "text": "The order is our synthesis, not a sequence that Google publishes."}, {"at": 20.46, "end": 27.92, "text": "First, Provisioned Throughput: capacity you buy, tied to one project, location, model and version."}, {"at": 27.86, "end": 32.16, "text": "It's dedicated, so size it for steady traffic, not for peaks."}, {"at": 32.14, "end": 36.56, "text": "When it's full, requests spill over to standard pay-as-you-go."}, {"at": 36.66, "end": 43.96, "text": "Third, the priority tier, selected with a request header, for user-facing overflow at one point eight times the price."}, {"at": 44.22, "end": 46.32, "text": "Fourth, another capacity pool."}, {"at": 46.62, "end": 52.8, "text": "The global endpoint has the most headroom, and the US and EU multi-region endpoints are separate pools."}, {"at": 53.18, "end": 56.84, "text": "Only the fifth rung leaves Gemini for a different model family."}, {"at": 57.1, "end": 61.4, "text": "On the right are the three kinds of endpoint, and the baseline tokens per minute."}, {"at": 61.58, "end": 63.8, "text": "The important line is under the tables."}, {"at": 63.9, "end": 66.56, "text": "The tier belongs to the whole organisation."}, {"at": 66.7, "end": 73.68, "text": "A quota error, HTTP four twenty-nine, signals contention on the shared pool, not a project limit."}, {"at": 73.7, "end": 79.36, "text": "So ten projects give you isolation and cost attribution, and exactly the same capacity."}, {"at": 79.34, "end": 84.16, "text": "That is a reading of Google's documentation, so confirm it with your account team."}, {"at": 84.14, "end": 86.96, "text": "So what does a gateway add inside Gemini?"}, {"at": 86.98, "end": 100.68, "text": "It smooths bursts, retries with backoff, walks this ladder, stamps the right tier header for each class of traffic, and enforces limits per team, so that one team's batch job cannot starve another team's production traffic."}, {"at": 101.02, "end": 103.48, "text": "Now your second driver, the backup."}, {"at": 103.66, "end": 105.52, "text": "Read this matrix by column."}, {"at": 105.66, "end": 109.12, "text": "Against ordinary contention, almost every backup helps."}, {"at": 109.5, "end": 118.48, "text": "Against a platform incident like the one in February, the priority tier and purchased throughput go down with the pool, and another Gemini region helps only partly."}, {"at": 118.94, "end": 127.52, "text": "Claude on Vertex survives that one, but not an outage of Google Cloud's own APIs, and not a billing or quota problem on your organisation."}, {"at": 127.5, "end": 136.64, "text": "The last two rows, a direct contract with a second provider and an open model on your own GPUs, are the only backups that do not depend on Google."}, {"at": 136.62, "end": 143.92, "text": "They still say partly in the last two columns, for an honest reason: your gateway itself runs on GKE."}, {"at": 143.98, "end": 146.32, "text": "Price matters less than you might expect."}, {"at": 146.3, "end": 150.0, "text": "Flagship models from the two families cost about the same per token."}, {"at": 149.98, "end": 161.44, "text": "Failing over from a Flash-class model to a mid-tier model of another family costs more per token, so treat failover as insurance for minutes, not as a routing strategy."}]}, {"id": "landscape", "title": "The gateway field", "audio": "audio/05-landscape.mp3", "duration": 202.841, "cues": [{"at": 0, "do": {"tab": "landscape", "set": {"land": "router", "fam": "all"}, "scroll": "top"}}, {"at": 6.05, "do": {"spot": ".vs"}}, {"at": 48.89, "do": {"set": {"land": "router"}, "spot": "section.stack:not(#field) .tw", "block": "start"}}, {"at": 87.93, "do": {"set": {"land": "agw"}, "spot": "section.stack:not(#field) > .card"}}, {"at": 108.09, "do": {"set": {"land": "litellm"}, "spot": "section.stack:not(#field) > .card"}}, {"at": 139.29, "do": {"spot": "#field", "block": "start"}}, {"at": 188.33, "do": {"spot": ".tl"}}], "caps": [{"at": 0, "end": 6.16, "text": "This is the field of third-party and open-source gateways, and it changed a lot this year."}, {"at": 6.1, "end": 10.24, "text": "What is left splits into two families with opposite strengths."}, {"at": 10.18, "end": 15.44, "text": "Kubernetes-native gateways express policy as custom resources on a proxy."}, {"at": 15.42, "end": 19.76, "text": "There is no SQL database, only Redis for shared limits."}, {"at": 19.78, "end": 25.36, "text": "They fit GitOps naturally, and they reach Vertex by identity, without stored keys."}, {"at": 25.34, "end": 31.44, "text": "They are thin on budgets, spend tracking and self-service keys, and they have no admin interface."}, {"at": 31.74, "end": 35.52, "text": "LLM-native proxies are applications with a database."}, {"at": 35.66, "end": 43.28, "text": "Keys, teams, budgets and a user interface are built in, and they can translate a native Gemini request for another provider."}, {"at": 43.66, "end": 48.4, "text": "The price is state on the request path, and more supply-chain and upgrade risk."}, {"at": 48.94, "end": 52.8, "text": "The table compares the eleven options that needed a real comparison."}, {"at": 53.34, "end": 56.92, "text": "Agent Router is the renamed Envoy AI Gateway."}, {"at": 57.02, "end": 66.32, "text": "It is governed by a foundation, has no open-core split, has had a stable core API since version one, and reaches Vertex with workload identity."}, {"at": 66.78, "end": 73.44, "text": "Clients must speak the OpenAI or Anthropic format, because Gemini is a backend, not a request format."}, {"at": 73.9, "end": 76.28, "text": "The fact check added two more limits."}, {"at": 76.38, "end": 81.92, "text": "It published twenty-four security advisories this year, so you run only patched releases."}, {"at": 82.06, "end": 86.48, "text": "And it needs a newer Gateway API than GKE manages today."}, {"at": 86.42, "end": 87.72, "text": "I'll come back to that."}, {"at": 87.98, "end": 90.16, "text": "agentgateway is the challenger."}, {"at": 90.14, "end": 98.36, "text": "It's written in Rust, it has a broader open feature set, and it accepts native Gemini requests, though only towards Gemini backends."}, {"at": 98.54, "end": 104.0, "text": "Its Kubernetes resources are still alpha, with breaking changes in every monthly release."}, {"at": 104.14, "end": 107.88, "text": "And on Kubernetes, its open build has no budgets."}, {"at": 108.14, "end": 110.6, "text": "LiteLLM has the deepest routing."}, {"at": 110.7, "end": 120.76, "text": "It's the only maintained open option where an unmodified Google SDK client gets load balancing and fallback to another provider, with budgets shared across replicas."}, {"at": 120.94, "end": 129.04, "text": "It also had two compromised releases this year, and three of its vulnerabilities are on the American government's list of exploited flaws."}, {"at": 129.02, "end": 133.6, "text": "Since October, its most severe fixes reach paying customers first."}, {"at": 133.62, "end": 136.0, "text": "And it needs Postgres and Redis."}, {"at": 135.98, "end": 139.36, "text": "If you run it, you run it contained and hardened."}, {"at": 139.34, "end": 148.0, "text": "Below the table is the whole field: every product that came up in this research, earlier in the project, or in the fact check, each with one verdict."}, {"at": 148.22, "end": 149.44, "text": "Three to prove."}, {"at": 149.58, "end": 155.52, "text": "A few in reserve; Bifrost is one, and it needs the same security review as LiteLLM."}, {"at": 155.5, "end": 166.32, "text": "The commercial gateways, Kong, Traefik Hub, Tyk and Gravitee, are ruled out because the capabilities you need on day one sit behind an enterprise licence."}, {"at": 166.38, "end": 171.04, "text": "Portkey, Helicone and TensorZero are ruled out on project health."}, {"at": 171.02, "end": 182.32, "text": "And the hosted routers, like the gateways of Azure and AWS, fail your lock-in test by construction, because each puts someone else's control plane in the path of every prompt."}, {"at": 182.3, "end": 186.64, "text": "The reviewers looked for a product that would displace one of the three candidates."}, {"at": 186.58, "end": 188.4, "text": "They did not find one."}, {"at": 188.38, "end": 191.84, "text": "The timeline shows why older comparisons mislead."}, {"at": 191.86, "end": 197.52, "text": "Within a single year, projects were renamed, acquired, relicensed and compromised."}, {"at": 197.62, "end": 202.96, "text": "Whatever you pick, pin versions, mirror the images, and re-check the field every quarter."}]}, {"id": "choose", "title": "Which gateway fits you", "audio": "audio/06-choose.mp3", "duration": 148.036, "cues": [{"at": 0, "do": {"tab": "choose", "set": {"wire": "a", "ui": "n"}, "scroll": "top"}}, {"at": 19.67, "do": {"set": {"wire": "b", "ui": "n"}, "spot": ".verdict"}}, {"at": 31.87, "do": {"set": {"wire": "c", "ui": "n"}, "spot": ".verdict"}}, {"at": 55.11, "do": {"set": {"wire": "a", "ui": "n"}, "spot": "#pre", "block": "start"}}, {"at": 111.75, "do": {"set": {"wire": "a", "ui": "n"}, "spot": "#tests", "block": "start"}}, {"at": 135.19, "do": {"spot": ".wrap > main > .callout"}}], "caps": [{"at": 0, "end": 1.04, "text": "So which one?"}, {"at": 1.42, "end": 6.72, "text": "Two facts about your first teams select the candidate, and this tab lets you try them."}, {"at": 6.7, "end": 15.12, "text": "If the teams use the OpenAI-compatible format, or can switch the calls that need failover to it, the answer is Agent Router alone."}, {"at": 15.12, "end": 19.74, "text": "Read it as the lead candidate to prove, not as a decision already made."}, {"at": 19.72, "end": 31.98, "text": "If they keep the native Gemini format for most traffic, and only the OpenAI-format calls need to fail over, agentgateway fits, because it passes native Gemini requests through to Gemini untouched."}, {"at": 31.92, "end": 39.98, "text": "And if the same unmodified Gemini calls must be answered by another provider within the first weeks, only a translating proxy can do it."}, {"at": 40.0, "end": 48.06, "text": "Then it's LiteLLM, behind an Envoy edge that owns identity, so the proxy with the difficult security record is never the front door."}, {"at": 48.44, "end": 55.06, "text": "The second question, self-service keys and budgets with a user interface on day one, leads to the same place."}, {"at": 55.16, "end": 59.1, "text": "The fact check added three preconditions, and they are in this box."}, {"at": 59.24, "end": 61.82, "text": "First, Gateway API versions."}, {"at": 61.96, "end": 68.38, "text": "GKE manages version one point five at best, and puts its own copy back if you install a newer one."}, {"at": 68.32, "end": 72.38, "text": "The supported Agent Router releases are tested against one point six."}, {"at": 72.36, "end": 84.46, "text": "So before week one, read the version on your cluster, and choose: test outside the support matrix, run the gateway on a separate cluster where you own those definitions, or lead with another candidate."}, {"at": 84.44, "end": 86.22, "text": "Second, security."}, {"at": 86.2, "end": 92.54, "text": "Neither Kubernetes-native candidate is free of advisories, so run only the patched releases named here."}, {"at": 92.68, "end": 94.14, "text": "Third, quotas."}, {"at": 94.2, "end": 101.9, "text": "Agent Router's newest quota resource is still alpha and fails open by default, so use the older, mature rate-limit path."}, {"at": 102.2, "end": 103.98, "text": "None of this changes the shortlist."}, {"at": 104.12, "end": 105.98, "text": "It changes what you check first."}, {"at": 106.2, "end": 111.58, "text": "And one gap to state plainly: nobody has priced the engineering time to run any of these."}, {"at": 111.8, "end": 114.3, "text": "Whatever the answer, don't decide on paper."}, {"at": 114.52, "end": 120.7, "text": "Run the candidates side by side against these nine acceptance tests, using your teams' real request shapes."}, {"at": 120.76, "end": 123.58, "text": "Tick them off as you go; the page remembers."}, {"at": 123.56, "end": 135.26, "text": "The tests that separate the candidates are fault injection, whether a failing request really is retried on the backup; quota accuracy across several replicas; and keyless access to Vertex."}, {"at": 135.24, "end": 137.1, "text": "And keep the choice reversible."}, {"at": 137.24, "end": 142.193, "text": "Clients talk to a standard API and a model alias that your platform team owns."}, {"at": 142.147, "end": 148.06, "text": "Then replacing the gateway later is a change behind the alias, not a migration for every product team."}]}, {"id": "architecture", "title": "The target shape", "audio": "audio/07-architecture.mp3", "duration": 123.402, "cues": [{"at": 0, "do": {"tab": "architecture", "set": {"phase": 1, "arch": "t1"}, "scroll": "top"}}, {"at": 17.13, "do": {"set": {"phase": 1, "arch": "t1"}, "spot": ".gwbox"}}, {"at": 36.53, "do": {"set": {"phase": 1, "arch": "p2"}, "spot": ".zone.out"}}, {"at": 50.09, "do": {"set": {"phase": 1, "arch": "iam"}, "spot": ".rail"}}, {"at": 77.93, "do": {"set": {"phase": 2, "arch": "pt"}, "spot": ".arch"}}, {"at": 86.73, "do": {"set": {"phase": 3, "arch": "gpu1"}, "spot": ".arch"}}, {"at": 94.81, "do": {"set": {"phase": 4, "arch": "gpu2"}, "spot": ".arch"}}, {"at": 102.29, "do": {"spot": ".wrap > main > .callout"}}], "caps": [{"at": 0, "end": 1.64, "text": "Here is the target shape."}, {"at": 1.82, "end": 6.96, "text": "One gateway on GKE owns identity, limits and the choice of provider."}, {"at": 7.42, "end": 11.76, "text": "Every model, hosted or self-hosted, is just a backend behind it."}, {"at": 12.14, "end": 15.28, "text": "The selector at the top shows the platform at each phase."}, {"at": 15.5, "end": 16.72, "text": "This is phase one."}, {"at": 17.18, "end": 18.8, "text": "In the middle is tier one."}, {"at": 19.02, "end": 22.48, "text": "It validates who is calling and maps the workload to a team."}, {"at": 22.94, "end": 27.84, "text": "Teams call model aliases that the platform owns, not provider model names."}, {"at": 28.3, "end": 32.96, "text": "Token limits apply per team and per model, shared across replicas."}, {"at": 32.9, "end": 36.64, "text": "And the fallback policy lives here, as configuration."}, {"at": 36.58, "end": 38.64, "text": "On the right are the backends."}, {"at": 38.62, "end": 41.04, "text": "Google capacity is in the upper box."}, {"at": 40.98, "end": 46.24, "text": "In the lower box, outside Google Cloud, sits the second provider, reached directly."}, {"at": 46.22, "end": 50.16, "text": "That is the real backup, and it's there from phase one."}, {"at": 50.14, "end": 54.72, "text": "Two things around the request path make this a gateway and not a suggestion."}, {"at": 54.66, "end": 58.8, "text": "The direct path is closed, and not by removing a single role."}, {"at": 58.78, "end": 70.2, "text": "You close it with an organisation policy that allows the model APIs only in the gateway's project, plus a network rule for the Developer API, and then you audit who can still call."}, {"at": 70.46, "end": 77.28, "text": "And every request leaves a usage record: the team, the model that actually served it, the tokens and the latency."}, {"at": 77.98, "end": 86.56, "text": "Phase two adds purchased throughput, onboarding by pull request, optional content checks, and an open-model endpoint paid per token."}, {"at": 86.78, "end": 94.68, "text": "Phase three brings in your own GPUs: a vendor cluster with its own inference gateway, plus the model repository and the vector store."}, {"at": 94.86, "end": 102.32, "text": "And phase four spreads the load across a second GPU vendor, and opens the gateway to agents and MCP clients."}, {"at": 102.34, "end": 103.76, "text": "Why two tiers?"}, {"at": 103.78, "end": 106.32, "text": "Because it's forced, not chosen."}, {"at": 106.3, "end": 113.36, "text": "Google's managed multi-cluster inference routing requires every target to be a GKE cluster in the same network."}, {"at": 113.34, "end": 116.24, "text": "Your GPUs sit outside that boundary."}, {"at": 116.22, "end": 123.44, "text": "So each GPU cluster gets its own inference gateway, and GKE reaches it as an ordinary HTTPS backend."}]}, {"id": "failover", "title": "When a request may switch models", "audio": "audio/08-failover.mp3", "duration": 119.327, "cues": [{"at": 0, "do": {"tab": "failover", "set": {"kind": "chat", "sig": "429", "evald": true}, "scroll": "top"}}, {"at": 20.65, "do": {"set": {"kind": "chat", "sig": "400", "evald": true}, "spot": ".verdict"}}, {"at": 32.09, "do": {"set": {"kind": "chat", "sig": "mid", "evald": true}, "spot": ".verdict"}}, {"at": 39.73, "do": {"set": {"kind": "cache", "sig": "503", "evald": true}, "spot": ".verdict"}}, {"at": 49.49, "do": {"set": {"kind": "chat", "sig": "503", "evald": false}, "spot": ".verdict"}}, {"at": 60.85, "do": {"set": {"kind": "chat", "sig": "429", "evald": true}, "spot": "section.vs"}}, {"at": 86.73, "do": {"spot": "section.grid.g3"}}], "caps": [{"at": 0, "end": 1.96, "text": "Failover sounds like a switch."}, {"at": 2.06, "end": 7.84, "text": "It's really a product decision written as configuration, and this simulator shows the policy."}, {"at": 8.06, "end": 10.96, "text": "A plain chat request hits a quota error."}, {"at": 10.94, "end": 13.76, "text": "The alias has an evaluated fallback."}, {"at": 13.74, "end": 20.52, "text": "So the request walks the Gemini ladder, then moves to the backup model, and the response says which model answered."}, {"at": 20.7, "end": 24.88, "text": "Change the failure to a four-hundred-class error, and nothing switches."}, {"at": 24.86, "end": 28.0, "text": "A bad request goes back to the caller as it is."}, {"at": 28.06, "end": 32.16, "text": "Sending a broken request to a second provider only hides the bug."}, {"at": 32.14, "end": 36.08, "text": "If the stream stalls after the first token, there is no switch either."}, {"at": 36.06, "end": 39.76, "text": "The user has already seen part of an answer from one model."}, {"at": 39.78, "end": 41.44, "text": "Now change the request."}, {"at": 41.46, "end": 44.96, "text": "This one uses cached content, which lives on Google's side."}, {"at": 44.94, "end": 48.0, "text": "Even with Gemini unavailable, it cannot move."}, {"at": 47.94, "end": 49.6, "text": "It fails closed."}, {"at": 49.54, "end": 54.88, "text": "And when nobody has evaluated the backup model for this alias, the gateway does not guess."}, {"at": 54.82, "end": 60.88, "text": "A request moves to another model family only after the owning team has tested that specific model."}, {"at": 60.9, "end": 63.76, "text": "These two lists are the rule behind all of that."}, {"at": 63.82, "end": 70.72, "text": "Plain chat, single-turn tool calls, and structured output with a tested schema can move to another model family."}, {"at": 70.82, "end": 81.72, "text": "Anything that holds state at Google stays: tool loops in flight, cached content, file inputs, search grounding, live sessions, embeddings, and calls bound to a region."}, {"at": 81.82, "end": 86.32, "text": "That second list is also an inventory of your dependence on Gemini-only features."}, {"at": 86.78, "end": 88.56, "text": "Four practical rules to finish."}, {"at": 88.86, "end": 92.2, "text": "Trigger only on capacity and availability signals."}, {"at": 92.3, "end": 97.16, "text": "Track health per provider and model, and ramp a recovered target back gradually."}, {"at": 97.26, "end": 107.68, "text": "Return the name of the serving model on every response, because a misconfigured fallback fails in the direction of apparent success: the wrong model answers, and everything looks fine."}, {"at": 107.82, "end": 109.52, "text": "And one from the fact check."}, {"at": 109.66, "end": 114.64, "text": "Current Gemini models ignore temperature and similar settings, and will soon reject them."}, {"at": 114.58, "end": 119.36, "text": "So the gateway strips them towards Gemini, and sets them explicitly towards the backup."}]}, {"id": "selfhosted", "title": "Your GPUs outside Google", "audio": "audio/09-selfhosted.mp3", "duration": 141.244, "cues": [{"at": 0, "do": {"tab": "selfhosted", "set": {"deliv": "ep"}, "scroll": "top"}}, {"at": 13.29, "do": {"set": {"deliv": "ep"}, "spot": "section.stack"}}, {"at": 24.65, "do": {"set": {"deliv": "k8s"}, "spot": "section.stack"}}, {"at": 30.09, "do": {"set": {"deliv": "vm"}, "spot": "section.stack"}}, {"at": 41.77, "do": {"spot": "#cold"}}, {"at": 67.13, "do": {"spot": "#standby"}}, {"at": 96.17, "do": {"spot": "#conn"}}, {"at": 117.85, "do": {"spot": "#intake"}}], "caps": [{"at": 0, "end": 5.56, "text": "Now the part that makes your situation unusual: GPUs that are not Google's."}, {"at": 5.74, "end": 6.96, "text": "The principle is simple."}, {"at": 7.26, "end": 12.88, "text": "A self-hosted model is one more backend behind the same gateway, not a new platform."}, {"at": 13.34, "end": 19.92, "text": "How much you have to run depends on the form in which your provider delivers capacity, and that is still an open question."}, {"at": 20.46, "end": 24.32, "text": "If you get an OpenAI-compatible endpoint, there is nothing to deploy."}, {"at": 24.7, "end": 29.84, "text": "If you get managed Kubernetes, you run the model server and an inference gateway in that cluster."}, {"at": 30.14, "end": 34.08, "text": "And if you get bare virtual machines, you own the cluster as well."}, {"at": 34.3, "end": 41.6, "text": "A broker resells different underlying clouds, so agree on one of these forms before you standardise on anything else."}, {"at": 41.82, "end": 44.12, "text": "Cold starts decide the design."}, {"at": 44.3, "end": 54.84, "text": "In measurements published by AWS, loading the weights of a large model takes between eighty seconds and almost eight minutes with default settings, and about a minute once tuned."}, {"at": 55.02, "end": 57.28, "text": "That is on one cloud's own hardware."}, {"at": 57.66, "end": 60.32, "text": "When weights cross clouds, expect worse."}, {"at": 60.86, "end": 67.0, "text": "So cold capacity is a remedy for a long outage, never a target for per-request failover."}, {"at": 67.18, "end": 69.6, "text": "That makes standby a question of cost."}, {"at": 70.06, "end": 80.68, "text": "One GPU kept warm around the clock is a fixed bill of roughly two to three thousand dollars a month, depending on the price your broker gets, whether or not a single request arrives."}, {"at": 80.86, "end": 84.64, "text": "And whether owning ever pays off depends mostly on that price."}, {"at": 85.1, "end": 88.16, "text": "The rule is: own the base, rent the peak."}, {"at": 88.62, "end": 92.52, "text": "The cheapest backup is an open-model endpoint paid per token."}, {"at": 92.7, "end": 96.08, "text": "Owning capacity pays once there is a steady base load."}, {"at": 96.22, "end": 112.32, "text": "Connecting GKE to the GPU cluster comes in three steps of rising effort: public HTTPS with mutual TLS and an allow-list, a private overlay network, and a dedicated interconnect, which only pays off at steady high volume."}, {"at": 112.54, "end": 114.32, "text": "Inference traffic is tiny."}, {"at": 114.54, "end": 117.68, "text": "The transfer that costs money is the model weights."}, {"at": 117.9, "end": 120.32, "text": "Finally, models and vectors."}, {"at": 120.46, "end": 129.68, "text": "Open models pass an intake gate before they touch a production GPU, and their weights are packaged as signed artifacts in the registry you already run."}, {"at": 129.62, "end": 137.52, "text": "For vectors, start with PostgreSQL and pgvector, next to GKE and inside your own governance boundary."}, {"at": 137.54, "end": 141.28, "text": "Retrieval gains nothing from sitting in a GPU vendor's cluster."}]}, {"id": "roadmap", "title": "Eight to ten weeks, then three phases", "audio": "audio/10-roadmap.mp3", "duration": 171.807, "cues": [{"at": 0, "do": {"tab": "roadmap", "set": {"rphase": "p1"}, "scroll": "top"}}, {"at": 14.73, "do": {"set": {"rphase": "p1"}, "spot": "section.stack:not(.card)", "block": "start"}}, {"at": 85.45, "do": {"set": {"rphase": "p1"}, "spot": "section.card.stack"}}, {"at": 101.29, "do": {"set": {"rphase": "p2"}, "spot": "section.card.stack"}}, {"at": 117.61, "do": {"set": {"rphase": "p3"}, "spot": "section.card.stack"}}, {"at": 129.65, "do": {"set": {"rphase": "p4"}, "spot": "section.card.stack"}}, {"at": 137.61, "do": {"set": {"rphase": "p1"}, "spot": "section.grid.g2"}}], "caps": [{"at": 0, "end": 6.16, "text": "You asked for next steps, so here is the plan: eight to ten weeks, then three more phases."}, {"at": 6.62, "end": 9.84, "text": "Each phase starts on its trigger, not on its date."}, {"at": 10.22, "end": 14.32, "text": "The timings are our own estimates; no published account gives a week count."}, {"at": 14.78, "end": 16.4, "text": "The first phase in detail."}, {"at": 16.7, "end": 29.36, "text": "It is about six weeks of building, stretched to eight to ten on the calendar by things outside your team: organisation policies, a contract with the second provider, and an evaluation set from each product team."}, {"at": 29.34, "end": 36.0, "text": "In the first two weeks, pass gate zero: read which Gateway API version your cluster manages."}, {"at": 35.98, "end": 47.28, "text": "Then find out what the teams actually call: Vertex or the Developer API, which wire format, which model versions, which Gemini-only features, and the peak tokens per minute."}, {"at": 47.34, "end": 55.6, "text": "Create a dedicated project for the gateway, start the second-provider contract, and set the supply-chain baseline before you install anything."}, {"at": 55.58, "end": 69.12, "text": "In weeks two to five, build the route: an internal-only gateway, model aliases, retries and ordered fallback, keyless identity on both hops, and token limits per team, while the candidates run against the nine tests."}, {"at": 69.58, "end": 72.16, "text": "In weeks five to ten, migrate."}, {"at": 72.3, "end": 76.16, "text": "For a product team, that is a new base URL and a change of identity."}, {"at": 76.54, "end": 85.04, "text": "Then close the direct path, reconcile usage against the first full bill, and rehearse a failover, first in staging and then briefly in production."}, {"at": 85.5, "end": 101.36, "text": "Phase one is done when two named services have sent all their traffic through the gateway for two weeks, a failover drill has passed in production, nobody outside the gateway's project can call the models directly, and the gateway's token counts match the bill within an agreed tolerance."}, {"at": 101.34, "end": 107.52, "text": "Phase two, roughly months three to six, starts when the third to fifth team asks to onboard."}, {"at": 107.5, "end": 117.48, "text": "It turns this into a proper AI gateway: onboarding becomes a pull request, fallbacks become evaluated lists, and purchased throughput arrives when the traffic justifies it."}, {"at": 117.66, "end": 123.92, "text": "Phase three, months six to eleven, starts with a steady base load or a data-control requirement."}, {"at": 123.9, "end": 129.76, "text": "It adds self-hosted models on your external GPUs, the model repository and the vector layer."}, {"at": 129.7, "end": 137.48, "text": "And phase four is where the gateway becomes an AI platform: a second GPU vendor, governance across clusters, and agents."}, {"at": 137.66, "end": 139.84, "text": "The two lists at the bottom are worth a minute."}, {"at": 140.14, "end": 149.36, "text": "On the left, what to defer on purpose: semantic caching, prompt management, heavy inline guardrails, retrieval services, and anything agentic."}, {"at": 149.66, "end": 152.64, "text": "On the right, lessons that other teams paid for."}, {"at": 152.62, "end": 160.48, "text": "DoorDash started with one shared key, and was forced into per-team workspaces when finance asked who was spending what."}, {"at": 160.7, "end": 166.16, "text": "Wealthsimple ran a voluntary gateway, and about a fifth of its traffic still went around it."}, {"at": 166.18, "end": 171.92, "text": "So attribute usage per team from the first day, and close the bypass with a hard block."}]}, {"id": "questions", "title": "What only your team knows", "audio": "audio/11-questions.mp3", "duration": 74.998, "cues": [{"at": 0, "do": {"tab": "questions", "scroll": "top"}}, {"at": 11.21, "do": {"spot": ".qa"}}, {"at": 44.81, "do": {"spot": ".callout.warn"}}, {"at": 55.93, "do": {"tab": "overview", "spot": ".hero h1"}}], "caps": [{"at": 0, "end": 1.6, "text": "The last tab is for you."}, {"at": 1.58, "end": 8.52, "text": "These are eleven questions that only your team can answer, and each one changes a design decision."}, {"at": 8.7, "end": 11.08, "text": "Most can be answered in a single meeting."}, {"at": 11.26, "end": 19.84, "text": "The first is the question from the start: Vertex or the Developer API, which wire format, and which Gemini-only features."}, {"at": 20.06, "end": 24.88, "text": "The third now opens with a simple one: in which country do your teams operate?"}, {"at": 25.02, "end": 27.44, "text": "That decides which backups are allowed at all."}, {"at": 27.98, "end": 34.4, "text": "The seventh decides almost all of phase three: in what form your GPU provider delivers capacity."}, {"at": 34.94, "end": 36.8, "text": "Type your answers into the boxes."}, {"at": 37.02, "end": 44.24, "text": "They are saved in your browser, and the button at the top copies all of them, so you can paste them back into the project and have the plan adjusted."}, {"at": 44.86, "end": 49.04, "text": "This box lists what neither the research nor the fact check could establish."}, {"at": 49.42, "end": 53.24, "text": "Read it before you present, and say those points aloud as open."}, {"at": 53.34, "end": 55.36, "text": "It makes everything else more credible."}, {"at": 55.98, "end": 56.88, "text": "That's the tour."}, {"at": 57.26, "end": 59.44, "text": "Own the gateway, rent the capacity."}, {"at": 59.74, "end": 61.84, "text": "Keep one backup outside Google."}, {"at": 62.22, "end": 66.16, "text": "Prove the candidates against your real traffic, starting with gate zero."}, {"at": 66.54, "end": 68.92, "text": "And answer the first question first."}, {"at": 69.1, "end": 73.52, "text": "The written report and the fact-check report have every source behind what you've just seen."}, {"at": 73.9, "end": 75.04, "text": "Thanks for listening."}]}]}</script>
+<script>
+/* ---------- guided tour: plays narration chapters and drives the views in sync ---------- */
+(function(){
+  const DATA=JSON.parse(document.getElementById('tour-data').textContent);
+  const CH=DATA.chapters||[];
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  if(!CH.length){$$('[data-tour-start]').forEach(b=>b.hidden=true);return}
+  const S0={...S};
+  let ci=0,applied=-1,capIdx=-1,dock=null,recording=false;
+  const audio=new Audio();audio.preload='auto';
+
+  /* Apply one cue: set view state first, then render once, then spotlight. */
+  function act(a){
+    if(!a)return;
+    if(a.set)Object.assign(S,a.set);
+    if(a.tab&&a.tab!==TAB){TAB=a.tab;render(false);window.scrollTo(0,0);
+      const t=$(`.tab[data-tab="${a.tab}"]`);if(t)t.parentElement.scrollLeft=t.offsetLeft-t.parentElement.clientWidth/2+t.offsetWidth/2}
+    else render(true);
+    $$('.tour-spot').forEach(e=>e.classList.remove('tour-spot'));
+    const el=a.spot&&$(a.spot);
+    if(el){el.classList.add('tour-spot');const room=innerHeight-130-(dock?dock.offsetHeight+24:190);
+      el.scrollIntoView({block:a.block||(el.offsetHeight>room?'start':'center'),behavior:recording?'instant':'smooth'})}
+    else if(a.scroll==='top')window.scrollTo({top:0,behavior:recording?'instant':'smooth'});
+  }
+  /* Bring the page to the state it should have at time t of chapter c (cues are cumulative). */
+  function stateAt(c,t,force){
+    const cues=CH[c].cues;let k=-1;
+    for(let i=0;i<cues.length;i++)if(cues[i].at<=t+1e-3)k=i;
+    if(force||k<applied){Object.assign(S,S0);for(let i=0;i<=k;i++)act(cues[i].do);applied=k;return}
+    while(applied<k){applied++;act(cues[applied].do)}
+  }
+  function caption(c,t){
+    const caps=CH[c].caps;let k=-1;
+    for(let i=0;i<caps.length;i++)if(caps[i].at<=t+1e-3)k=i;
+    if(k!==capIdx){capIdx=k;$('#tourcap').textContent=k<0?'':caps[k].text}
+  }
+  const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+  function meta(c,t){
+    const d=CH[c].duration||audio.duration||1;
+    $('#tourbar').style.width=Math.min(100,t/d*100)+'%';
+    $('#tourtime').textContent=`${fmt(t)} / ${fmt(d)}`;
+  }
+  function buildDock(){
+    if(dock)return;
+    dock=document.createElement('div');dock.className='tour-dock';dock.setAttribute('role','region');dock.setAttribute('aria-label','Guided tour');
+    dock.innerHTML=`<div class="tour-row"><span class="tour-title" id="tourtitle"></span><span class="tour-meta" id="tourpos"></span>
+      <div class="tour-bar" aria-hidden="true"><i id="tourbar"></i></div><span class="tour-meta" id="tourtime"></span></div>
+      <div class="tour-cap" id="tourcap" aria-live="polite"></div>
+      <div class="tour-row"><button class="btn" id="tourprev" aria-label="Previous chapter">⏮</button><button class="btn primary" id="tourplay">Pause</button>
+      <button class="btn" id="tournext" aria-label="Next chapter">⏭</button>
+      <select id="toursel" aria-label="Chapter">${CH.map((c,i)=>`<option value="${i}">${i+1}. ${esc(c.title)}</option>`).join('')}</select>
+      <select id="tourrate" aria-label="Speed">${[1,1.15,1.3,1.5].map(r=>`<option value="${r}">${r}×</option>`).join('')}</select>
+      <span style="flex:1"></span><button class="btn" id="tourclose" aria-label="Close tour">Close</button></div>`;
+    document.body.appendChild(dock);document.body.classList.add('touring');
+    $('#tourplay').onclick=()=>audio.paused?audio.play():audio.pause();
+    $('#tourprev').onclick=()=>load(Math.max(0,ci-1),true);
+    $('#tournext').onclick=()=>ci<CH.length-1&&load(ci+1,true);
+    $('#toursel').onchange=e=>load(+e.target.value,true);
+    $('#tourrate').onchange=e=>{audio.playbackRate=+e.target.value};
+    $('#tourclose').onclick=stop;
+  }
+  function header(c){
+    $('#tourtitle').textContent=CH[c].title;$('#tourpos').textContent=`${c+1}/${CH.length}`;$('#toursel').value=c;
+  }
+  function load(c,play){
+    ci=c;applied=-1;capIdx=-1;buildDock();header(c);
+    const rate=audio.playbackRate;audio.src=CH[c].audio;audio.playbackRate=rate;
+    stateAt(c,0,true);caption(c,0);meta(c,0);
+    if(play)audio.play().catch(()=>{$('#tourplay').textContent='Play'});
+  }
+  function tick(){
+    if(!dock||recording)return;
+    const t=audio.currentTime;stateAt(ci,t);caption(ci,t);meta(ci,t);
+    if(!audio.paused)requestAnimationFrame(tick);
+  }
+  /* If the host refuses a direct media load, fetch the file (same origin) and play it from a blob URL. */
+  audio.addEventListener('error',()=>{
+    const ch=CH[ci];if(!ch||!dock||audio.src.startsWith('blob:'))return;
+    fetch(ch.audio).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()})
+      .then(b=>{const rate=audio.playbackRate;audio.src=URL.createObjectURL(b);audio.playbackRate=rate;return audio.play()})
+      .catch(()=>{$('#tourcap').textContent='The narration audio could not be loaded here. Captions and page steps still work: use ⏭ to move on.'});
+  });
+  audio.addEventListener('play',()=>{$('#tourplay').textContent='Pause';requestAnimationFrame(tick)});
+  audio.addEventListener('pause',()=>{if(dock)$('#tourplay').textContent='Play'});
+  audio.addEventListener('seeked',()=>{if(!dock)return;applied=-1;stateAt(ci,audio.currentTime,true);caption(ci,audio.currentTime)});
+  audio.addEventListener('ended',()=>{if(ci<CH.length-1)load(ci+1,true);else{$('#tourplay').textContent='Replay';ci=-1}});
+  function start(){if(ci===-1)ci=0;load(ci,true)}
+  function stop(){
+    audio.pause();
+    if(dock){dock.parentNode.removeChild(dock);dock=null}
+    document.body.classList.remove('touring');
+    $$('.tour-spot').forEach(e=>e.classList.remove('tour-spot'));
+  }
+  document.addEventListener('click',e=>{if(e.target.closest('[data-tour-start]')){e.preventDefault();if(dock&&!audio.paused)return;start()}});
+  document.addEventListener('keydown',e=>{if(!dock||e.target.matches('input,select,textarea,button'))return;
+    if(e.key===' '){e.preventDefault();audio.paused?audio.play():audio.pause()}else if(e.key==='Escape')stop()});
+
+  /* Deterministic hook for video recording and checks: render chapter c at time t without playing audio. */
+  window.__tour={chapters:CH,renderAt(c,t){recording=true;if(c!==ci||!dock){ci=c;buildDock();header(c);applied=-1;capIdx=-1}
+    stateAt(c,t,true);caption(c,t);meta(c,t);$('#tourplay').textContent='Pause'}};
+})();
+</script>
